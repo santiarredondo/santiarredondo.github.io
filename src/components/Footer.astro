@@ -1,0 +1,21 @@
+---
+import { SITE } from "@/config";
+const year = new Date().getFullYear();
+---
+
+<footer class="border-rule text-muted mt-24 border-t">
+  <div class="mx-auto grid max-w-6xl gap-4 px-5 py-8 text-sm sm:grid-cols-[1fr_auto] sm:px-8">
+    <p class="max-w-[60ch]">
+      An independent site. Not affiliated with or endorsed by Microsoft. Product names are
+      trademarks of their owners. Opinions are my own.
+    </p>
+    <p class="flex gap-4 sm:justify-end">
+      <a href={SITE.repo} class="text-muted hover:text-ink">
+        Source on GitHub
+      </a>
+      <span>
+        &copy; {year} {SITE.title}
+      </span>
+    </p>
+  </div>
+</footer>
