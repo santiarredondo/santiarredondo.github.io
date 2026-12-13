@@ -1,0 +1,59 @@
+---
+import { getCollection } from "astro:content";
+import ListingLayout from "@/layouts/ListingLayout.astro";
+import Badge from "@/components/Badge.astro";
+import EmptyState from "@/components/EmptyState.astro";
+import { PILLAR_NAMES } from "@/lib/taxonomy";
+import { entryUrl, getEntries } from "@/lib/content";
+
+const tutorials = await getEntries("tutorials");
+const series = (await getCollection("series"))
+  .map((s) => ({
+    ...s,
+    parts: tutorials
+      .filter((t) => t.data.series.id === s.id)
+      .sort((a, b) => a.data.order - b.data.order),
+  }))
+  .filter((s) => s.parts.length > 0);
+const cap = (s: string) => s[0]!.toUpperCase() + s.slice(1);
+---
+
+<ListingLayout
+  title="Tutorials"
+  intro="Step-by-step series you can follow in your own tenant. Each part lists what you need first and when I last ran the steps."
+>
+  {series.length ? (
+    <div class="space-y-14">
+      {series.map((s) => (
+        <section id={s.id} aria-labelledby={`${s.id}-heading`} class="scroll-mt-8">
+          <div class="flex flex-wrap gap-1.5">
+            <Badge href={`/topics/${s.data.pillar}/`}>{PILLAR_NAMES[s.data.pillar]}</Badge>
+            <Badge>{cap(s.data.difficulty)}</Badge>
+          </div>
+          <h2 id={`${s.id}-heading`} class="text-ink mt-3 text-2xl font-semibold tracking-tight">
+            {s.data.title}
+          </h2>
+          <p class="text-muted mt-1 max-w-[62ch]">{s.data.description}</p>
+          <p class="text-muted mt-2 text-sm">
+            {s.parts.length} {s.parts.length === 1 ? "part" : "parts"}, about{" "}
+            {s.parts.reduce((n, p) => n + p.data.minutes, 0)} minutes in total
+          </p>
+          <ol class="border-rule mt-5 border-t">
+            {s.parts.map((part) => (
+              <li class="border-rule grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-baseline gap-x-4 border-b py-3.5">
+                <span class="text-muted tabular-nums">{part.data.order}</span>
+                <a href={entryUrl(part)} class="text-ink font-medium no-underline hover:underline">
+                  {part.data.title}
+                  {part.data.draft && <span class="text-warn ml-2 text-sm font-normal">Draft</span>}
+                </a>
+                <span class="text-muted text-sm tabular-nums">{part.data.minutes} min</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))}
+    </div>
+  ) : (
+    <EmptyState message="No tutorials yet." />
+  )}
+</ListingLayout>

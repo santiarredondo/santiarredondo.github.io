@@ -1,0 +1,49 @@
+---
+import Badge from "./Badge.astro";
+import { PILLAR_NAMES, STATUS_LABELS } from "@/lib/taxonomy";
+import {
+  KIND_LABELS,
+  entryUrl,
+  formatDate,
+  gutterState,
+  kindUrl,
+  type AnyEntry,
+} from "@/lib/content";
+
+interface Props {
+  entry: AnyEntry;
+  showKind?: boolean;
+  headingLevel?: "h2" | "h3";
+}
+
+const { entry, showKind = true, headingLevel = "h3" } = Astro.props;
+const Heading = headingLevel;
+const { data } = entry;
+---
+
+<li class="border-rule grid gap-x-8 gap-y-1 border-b py-5 sm:grid-cols-[8rem_minmax(0,1fr)]">
+  <time datetime={data.date.toISOString()} class="text-muted pt-1 text-sm tabular-nums">
+    {formatDate(data.date, "short")}
+  </time>
+  <div class="gutter" data-state={gutterState(entry)}>
+    <Heading class="text-lg leading-snug font-semibold tracking-tight">
+      <a href={entryUrl(entry)} class="text-ink no-underline hover:underline">
+        {data.title}
+      </a>
+    </Heading>
+    <p class="text-muted mt-1 max-w-[70ch]">{data.description}</p>
+    <div class="mt-2.5 flex flex-wrap gap-1.5">
+      {showKind && <Badge href={kindUrl(entry.collection)}>{KIND_LABELS[entry.collection]}</Badge>}
+      <Badge href={`/topics/${data.pillar}/`}>{PILLAR_NAMES[data.pillar]}</Badge>
+      {entry.collection === "updates" && (
+        <Badge tone={entry.data.status === "preview" ? "change" : "neutral"}>
+          {STATUS_LABELS[entry.data.status]}
+        </Badge>
+      )}
+      {entry.collection === "updates" && entry.data.actionRequired && (
+        <Badge tone="warn">Action required</Badge>
+      )}
+      {data.draft && <Badge tone="warn">Draft, not published</Badge>}
+    </div>
+  </div>
+</li>

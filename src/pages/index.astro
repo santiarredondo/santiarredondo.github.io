@@ -1,6 +1,21 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import ListingRow from "@/components/ListingRow.astro";
 import { PILLARS, SITE } from "@/config";
+import {
+  KIND_LABELS,
+  entryUrl,
+  formatDate,
+  getAllEntries,
+  getEntries,
+  gutterState,
+} from "@/lib/content";
+
+const all = await getAllEntries();
+const latest = all.slice(0, 5);
+const featured = all.filter((e) => e.data.featured).slice(0, 3);
+const recentTutorials = (await getEntries("tutorials")).slice(0, 4);
+const countFor = (pillar: string) => all.filter((e) => e.data.pillar === pillar).length;
 ---
 
 <BaseLayout>
@@ -13,6 +28,14 @@ import { PILLARS, SITE } from "@/config";
         Step-by-step guides and plain-language notes on what changed in Copilot Studio, Microsoft
         365 Copilot, Azure and Intune. Every tutorial says when I last ran the steps.
       </p>
+      <p class="mt-8 flex flex-wrap gap-x-6 gap-y-2">
+        <a href="/tutorials/" class="font-medium">
+          Browse tutorials
+        </a>
+        <a href="/updates/" class="font-medium">
+          See what changed
+        </a>
+      </p>
     </div>
 
     <aside aria-labelledby="latest-heading" class="lg:pt-3">
@@ -20,18 +43,63 @@ import { PILLARS, SITE } from "@/config";
         Latest changes
       </h2>
       <ol class="border-rule mt-4 border-t">
-        <li class="gutter border-rule border-b py-4" data-state="added">
-          <p class="text-ink font-medium">The site is live</p>
-          <p class="text-muted mt-1 text-sm">
-            The first tutorials and update notes are being written. New posts will show up here.
-          </p>
-        </li>
+        {latest.length ? (
+          latest.map((entry) => (
+            <li class="gutter border-rule border-b py-3.5" data-state={gutterState(entry)}>
+              <a
+                href={entryUrl(entry)}
+                class="text-ink leading-snug font-medium no-underline hover:underline"
+              >
+                {entry.data.title}
+              </a>
+              <p class="text-muted mt-1 text-sm">
+                {KIND_LABELS[entry.collection]},{" "}
+                <time datetime={entry.data.date.toISOString()}>
+                  {formatDate(entry.data.date, "short")}
+                </time>
+              </p>
+            </li>
+          ))
+        ) : (
+          <li class="gutter border-rule border-b py-4" data-state="added">
+            <p class="text-ink font-medium">The site is live</p>
+            <p class="text-muted mt-1 text-sm">
+              The first tutorials and update notes are being written. New posts will show up here.
+            </p>
+          </li>
+        )}
       </ol>
       <p class="text-muted mt-4 text-sm">
         Green marks something new. Amber marks something that changed.
       </p>
     </aside>
   </section>
+
+  {featured.length > 0 && (
+    <section aria-labelledby="featured-heading" class="border-rule border-t pt-10 pb-14">
+      <h2 id="featured-heading" class="text-ink text-2xl font-semibold tracking-tight">
+        Start here
+      </h2>
+      <ul class="border-rule mt-5 border-t">
+        {featured.map((entry) => (
+          <ListingRow entry={entry} />
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {recentTutorials.length > 0 && (
+    <section aria-labelledby="tutorials-heading" class="border-rule border-t pt-10 pb-14">
+      <h2 id="tutorials-heading" class="text-ink text-2xl font-semibold tracking-tight">
+        Recent tutorials
+      </h2>
+      <ul class="border-rule mt-5 border-t">
+        {recentTutorials.map((entry) => (
+          <ListingRow entry={entry} showKind={false} />
+        ))}
+      </ul>
+    </section>
+  )}
 
   <section aria-labelledby="topics-heading" class="border-rule border-t pt-10">
     <h2 id="topics-heading" class="text-ink text-2xl font-semibold tracking-tight">
@@ -40,7 +108,16 @@ import { PILLARS, SITE } from "@/config";
     <ul class="mt-6 grid gap-x-12 sm:grid-cols-2">
       {PILLARS.map((pillar) => (
         <li class="border-rule border-b py-5">
-          <h3 class="text-ink text-lg font-semibold">{pillar.name}</h3>
+          <h3 class="text-lg font-semibold">
+            <a href={`/topics/${pillar.id}/`} class="text-ink no-underline hover:underline">
+              {pillar.name}
+            </a>
+            {countFor(pillar.id) > 0 && (
+              <span class="text-muted ml-2 text-sm font-normal tabular-nums">
+                {countFor(pillar.id)}
+              </span>
+            )}
+          </h3>
           <p class="text-muted mt-1 max-w-[46ch]">{pillar.summary}</p>
         </li>
       ))}

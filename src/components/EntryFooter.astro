@@ -1,0 +1,45 @@
+---
+// Bottom of every post: topics, tags, edit link and related reading.
+import ListingRow from "./ListingRow.astro";
+import Badge from "./Badge.astro";
+import { SITE } from "@/config";
+import { TOPICS } from "@/lib/taxonomy";
+import { slugifyTag, type AnyEntry } from "@/lib/content";
+
+interface Props {
+  entry: AnyEntry;
+  relatedEntries: AnyEntry[];
+}
+
+const { entry, relatedEntries } = Astro.props;
+const editUrl = entry.filePath ? `${SITE.repo}/edit/main/${entry.filePath}` : undefined;
+---
+
+<footer class="border-rule mt-14 max-w-[68ch] border-t pt-6">
+  <div class="flex flex-wrap items-center gap-1.5">
+    {entry.data.topics.map((t) => (
+      <Badge href={`/topics/${TOPICS[t].pillar}/#${t}`}>{TOPICS[t].label}</Badge>
+    ))}
+    {entry.data.tags.map((t) => (
+      <Badge href={`/tags/${slugifyTag(t)}/`}>#{t}</Badge>
+    ))}
+  </div>
+  {editUrl && (
+    <p class="text-muted mt-5 text-sm">
+      Spotted a mistake or a step that changed? <a href={editUrl}>Suggest an edit on GitHub</a>.
+    </p>
+  )}
+</footer>
+
+{relatedEntries.length > 0 && (
+  <section aria-labelledby="related-heading" class="mt-14">
+    <h2 id="related-heading" class="text-ink text-xl font-semibold tracking-tight">
+      Related reading
+    </h2>
+    <ul class="border-rule mt-3 border-t">
+      {relatedEntries.map((e) => (
+        <ListingRow entry={e} />
+      ))}
+    </ul>
+  </section>
+)}

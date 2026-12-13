@@ -1,0 +1,43 @@
+---
+// Usage in MDX:
+// import shot from "./images/environments.png";
+// <Figure src={shot} alt="What the screenshot shows" caption="Optional caption" />
+// Click or press Enter on the image to view it full size.
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  caption?: string;
+}
+
+const { src, alt, caption } = Astro.props;
+---
+
+<figure class="not-prose my-8" data-figure>
+  <button
+    type="button"
+    class="border-rule block w-full cursor-zoom-in overflow-hidden rounded-md border"
+    aria-label={`View full size: ${alt}`}
+  >
+    <Image src={src} alt={alt} widths={[680, 1360]} sizes="(min-width: 760px) 680px, 100vw" />
+  </button>
+  {caption && <figcaption class="text-muted mt-2 text-sm">{caption}</figcaption>}
+  <dialog class="bg-paper text-ink m-auto max-h-[92vh] max-w-[94vw] rounded-md p-0 backdrop:bg-black/70">
+    <form method="dialog" class="flex flex-col">
+      <button class="text-muted hover:text-ink self-end px-3 py-2 text-sm">Close</button>
+      <Image src={src} alt={alt} class="max-h-[84vh] w-auto object-contain" />
+    </form>
+  </dialog>
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-figure]").forEach((figure) => {
+    const dialog = figure.querySelector("dialog");
+    figure.querySelector(":scope > button")?.addEventListener("click", () => dialog?.showModal());
+    dialog?.addEventListener("click", (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+  });
+</script>

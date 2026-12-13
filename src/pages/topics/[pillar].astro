@@ -1,0 +1,68 @@
+---
+import type { GetStaticPaths } from "astro";
+import ListingLayout from "@/layouts/ListingLayout.astro";
+import ListingRow from "@/components/ListingRow.astro";
+import EmptyState from "@/components/EmptyState.astro";
+import { PILLARS } from "@/config";
+import { TOPICS, type TopicId } from "@/lib/taxonomy";
+import { getAllEntries } from "@/lib/content";
+
+export const getStaticPaths = (() =>
+  PILLARS.map((pillar) => ({
+    params: { pillar: pillar.id },
+    props: { pillar },
+  }))) satisfies GetStaticPaths;
+
+const { pillar } = Astro.props;
+const entries = (await getAllEntries()).filter((e) => e.data.pillar === pillar.id);
+const topicIds = (Object.keys(TOPICS) as TopicId[]).filter((t) => TOPICS[t].pillar === pillar.id);
+// Each entry is listed once, under the first of its topics that belongs to this pillar.
+const groups = topicIds
+  .map((t) => ({
+    id: t,
+    label: TOPICS[t].label,
+    items: entries.filter((e) => e.data.topics.find((x) => TOPICS[x].pillar === pillar.id) === t),
+  }))
+  .filter((g) => g.items.length > 0);
+const other = entries.filter((e) => !e.data.topics.some((x) => TOPICS[x].pillar === pillar.id));
+---
+
+<ListingLayout title={pillar.name} intro={pillar.summary}>
+  <p slot="header" class="mt-5 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+    {groups.map((g) => (
+      <a href={`#${g.id}`} class="text-muted hover:text-ink">
+        {g.label}
+      </a>
+    ))}
+  </p>
+  {entries.length ? (
+    <div class="space-y-12">
+      {groups.map((g) => (
+        <section id={g.id} aria-labelledby={`${g.id}-h`} class="scroll-mt-8">
+          <h2 id={`${g.id}-h`} class="text-ink text-xl font-semibold tracking-tight">
+            {g.label}
+          </h2>
+          <ul class="border-rule mt-3 border-t">
+            {g.items.map((entry) => (
+              <ListingRow entry={entry} />
+            ))}
+          </ul>
+        </section>
+      ))}
+      {other.length > 0 && (
+        <section aria-labelledby="other-h">
+          <h2 id="other-h" class="text-ink text-xl font-semibold tracking-tight">
+            Other
+          </h2>
+          <ul class="border-rule mt-3 border-t">
+            {other.map((entry) => (
+              <ListingRow entry={entry} />
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  ) : (
+    <EmptyState message={`Nothing about ${pillar.name} yet.`} />
+  )}
+</ListingLayout>

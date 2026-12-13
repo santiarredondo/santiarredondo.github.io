@@ -1,0 +1,13 @@
+---
+// One panel inside <Tabs>. See Tabs.astro for usage.
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<div role="tabpanel" data-label={label} tabindex="0">
+  <p class="tab-heading text-ink font-semibold">{label}</p>
+  <slot />
+</div>

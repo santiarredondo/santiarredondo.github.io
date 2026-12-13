@@ -1,0 +1,70 @@
+---
+title: How this site is built with Astro and GitHub Pages
+description: The stack behind this site, from Markdown files to a static build deployed by GitHub Actions, and why I picked each part.
+date: 2026-12-12
+author: santi
+pillar: news
+topics: [site-notes]
+tags: [astro, github-pages]
+draft: true
+---
+
+{/* DRAFT: check this reads like you before you set draft: false. */}
+
+This site is a folder of Markdown files in a public GitHub repository. Every change goes
+through a pull request, and merging it publishes the site. There is no server and no
+database.
+
+## The stack
+
+| Part | Tool | Why |
+| --- | --- | --- |
+| Framework | Astro | Static pages, typed content, no JavaScript unless a page needs it |
+| Styling | Tailwind CSS | Design tokens in one CSS file, dark mode built in |
+| Code blocks | Expressive Code | Copy buttons, file names and highlighted lines |
+| Search | Pagefind | A search index built with the site, so no search service to run |
+| Hosting | GitHub Pages | Free, and deploys from GitHub Actions |
+
+## Content is checked before it's published
+
+Each post starts with front matter: a title, description, date and topic. Astro checks it
+against a schema, so a post with a missing description or a misspelled topic fails the
+build instead of going live broken.
+
+```yaml title="src/content/tutorials/example.mdx"
+title: Set up your Copilot Studio environment
+pillar: copilot-studio
+topics: [alm]
+difficulty: beginner
+minutes: 20
+lastVerified: 2026-12-10
+```
+
+## Run it yourself
+
+<Tabs>
+  <Tab label="macOS or Linux">
+
+```bash
+nvm use
+npm ci
+npm run dev
+```
+
+  </Tab>
+  <Tab label="Windows">
+
+```powershell
+nvm use 24
+npm ci
+npm run dev
+```
+
+  </Tab>
+</Tabs>
+
+## Every pull request is checked
+
+The CI workflow runs a Markdown linter, a spell checker with a list of Microsoft product
+names, a formatting check, a type and schema check, and a full build. The `main` branch is
+protected, so nothing merges until all of them pass.

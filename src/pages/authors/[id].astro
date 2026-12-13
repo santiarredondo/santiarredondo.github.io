@@ -1,0 +1,30 @@
+---
+import type { GetStaticPaths } from "astro";
+import { getCollection } from "astro:content";
+import ListingLayout from "@/layouts/ListingLayout.astro";
+import ListingRow from "@/components/ListingRow.astro";
+import { getAllEntries } from "@/lib/content";
+
+export const getStaticPaths = (async () => {
+  const entries = await getAllEntries();
+  return (await getCollection("authors")).map((author) => ({
+    params: { id: author.id },
+    props: { author, entries: entries.filter((e) => e.data.author.id === author.id) },
+  }));
+}) satisfies GetStaticPaths;
+
+const { author, entries } = Astro.props;
+const { name, bio, github, linkedin } = author.data;
+---
+
+<ListingLayout title={name} intro={bio}>
+  <p slot="header" class="mt-4 flex gap-5 text-sm">
+    {github && <a href={`https://github.com/${github}`}>GitHub</a>}
+    {linkedin && <a href={linkedin}>LinkedIn</a>}
+  </p>
+  <ul class="border-rule border-t">
+    {entries.map((entry) => (
+      <ListingRow entry={entry} />
+    ))}
+  </ul>
+</ListingLayout>

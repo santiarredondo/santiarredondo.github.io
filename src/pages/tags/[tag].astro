@@ -1,0 +1,28 @@
+---
+import type { GetStaticPaths } from "astro";
+import ListingLayout from "@/layouts/ListingLayout.astro";
+import ListingRow from "@/components/ListingRow.astro";
+import { getAllEntries, slugifyTag } from "@/lib/content";
+
+export const getStaticPaths = (async () => {
+  const entries = await getAllEntries();
+  const tags = new Set(entries.flatMap((e) => e.data.tags.map(slugifyTag)));
+  return [...tags].map((tag) => ({
+    params: { tag },
+    props: { tag, entries: entries.filter((e) => e.data.tags.map(slugifyTag).includes(tag)) },
+  }));
+}) satisfies GetStaticPaths;
+
+const { tag, entries } = Astro.props;
+---
+
+<ListingLayout
+  title={`#${tag}`}
+  intro={`${entries.length} ${entries.length === 1 ? "post" : "posts"} tagged ${tag}.`}
+>
+  <ul class="border-rule border-t">
+    {entries.map((entry) => (
+      <ListingRow entry={entry} />
+    ))}
+  </ul>
+</ListingLayout>

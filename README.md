@@ -21,6 +21,24 @@ npm run dev
 | `npm run build` | Builds the site into `dist/` and creates the search index |
 | `npm run ci` | Runs every check that CI runs on pull requests |
 
+## Writing a post
+
+```bash
+npm run new -- post "Title of the article"
+npm run new -- tutorial "Title" --series copilot-studio-zero-to-production
+npm run new -- update "Title" --product "Copilot Studio"
+npm run new -- news "Title" --source https://learn.microsoft.com/...
+```
+
+New files start as `draft: true`. Drafts show in `npm run dev` with a red "Draft" badge, and
+never appear on the live site. Set `draft: false` when it's ready.
+
+- Topics come from a fixed list in `src/lib/taxonomy.ts`. Add a topic there before you use it.
+- In `.mdx` files you can use `<Callout>`, `<Tabs>` with `<Tab label="...">`, `<Steps>` and
+  `<Figure>` without importing them.
+- Tutorials: add `lastVerified: YYYY-MM-DD` only after you've run every step yourself.
+- News: the build won't publish a news item until `myTake` has your commentary.
+
 ## Planning
 
 - [Build plan](microsoft-tech-hub-build-plan.md): what the site is and why

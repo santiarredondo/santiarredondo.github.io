@@ -1,0 +1,36 @@
+---
+import ListingLayout from "@/layouts/ListingLayout.astro";
+import { PILLARS } from "@/config";
+import { TOPICS } from "@/lib/taxonomy";
+import { getAllEntries } from "@/lib/content";
+
+const entries = await getAllEntries();
+const countFor = (pillar: string) => entries.filter((e) => e.data.pillar === pillar).length;
+---
+
+<ListingLayout title="Topics" intro="Everything on the site, sorted by the product it's about.">
+  <ul class="grid gap-x-12 sm:grid-cols-2">
+    {PILLARS.map((p) => (
+      <li class="border-rule border-b py-6">
+        <h2 class="text-lg font-semibold">
+          <a href={`/topics/${p.id}/`} class="text-ink no-underline hover:underline">
+            {p.name}
+          </a>
+          <span class="text-muted ml-2 text-sm font-normal tabular-nums">
+            {countFor(p.id)} {countFor(p.id) === 1 ? "post" : "posts"}
+          </span>
+        </h2>
+        <p class="text-muted mt-1">{p.summary}</p>
+        <p class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+          {Object.entries(TOPICS)
+            .filter(([, t]) => t.pillar === p.id)
+            .map(([id, t]) => (
+              <a href={`/topics/${p.id}/#${id}`} class="text-muted hover:text-ink">
+                {t.label}
+              </a>
+            ))}
+        </p>
+      </li>
+    ))}
+  </ul>
+</ListingLayout>

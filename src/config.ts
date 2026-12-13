@@ -8,9 +8,12 @@ export const SITE = {
   locale: "en",
 };
 
-// Navigation shows only sections that exist. Add Articles, Tutorials, Updates and News in M2.
 export const NAV = [
-  { href: "/", label: "Home" },
+  { href: "/articles/", label: "Articles" },
+  { href: "/tutorials/", label: "Tutorials" },
+  { href: "/updates/", label: "Updates" },
+  { href: "/news/", label: "News" },
+  { href: "/topics/", label: "Topics" },
   { href: "/about/", label: "About" },
 ];
 

@@ -4,6 +4,10 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    ignore:
+      # @astrojs/check only supports TypeScript 5 and 6. Remove once it supports 7.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
     groups:
       astro:
         patterns: ["astro", "@astrojs/*", "astro-*"]

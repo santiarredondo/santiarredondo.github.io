@@ -1,0 +1,153 @@
+---
+// Tutorial page: series sidebar, prerequisites, verified badge and previous/next links.
+import { getEntry, render, type CollectionEntry } from "astro:content";
+import BaseLayout from "./BaseLayout.astro";
+import Badge from "@/components/Badge.astro";
+import VerifiedBadge from "@/components/VerifiedBadge.astro";
+import TableOfContents from "@/components/TableOfContents.astro";
+import EntryFooter from "@/components/EntryFooter.astro";
+import { mdxComponents } from "@/components/mdx";
+import { PILLAR_NAMES } from "@/lib/taxonomy";
+import { entryUrl, formatDate, getAllEntries, getEntries, related } from "@/lib/content";
+
+interface Props {
+  entry: CollectionEntry<"tutorials">;
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content, headings } = await render(entry);
+const series = await getEntry(data.series);
+const parts = (await getEntries("tutorials"))
+  .filter((t) => t.data.series.id === data.series.id)
+  .sort((a, b) => a.data.order - b.data.order);
+const index = parts.findIndex((p) => p.id === entry.id);
+const prev = parts[index - 1];
+const next = parts[index + 1];
+const relatedEntries = related(
+  entry,
+  (await getAllEntries()).filter(
+    (e) => !(e.collection === "tutorials" && e.data.series.id === data.series.id),
+  ),
+);
+const difficulty = data.difficulty[0]!.toUpperCase() + data.difficulty.slice(1);
+---
+
+<BaseLayout title={data.title} description={data.description}>
+  <div class="grid gap-x-14 pt-10 pb-4 lg:grid-cols-[15rem_minmax(0,1fr)]">
+    <aside class="lg:border-rule mb-10 lg:mb-0 lg:border-r lg:pr-8">
+      <nav aria-labelledby="series-heading" class="lg:sticky lg:top-8">
+        <p class="text-muted text-sm">Series</p>
+        <h2 id="series-heading" class="text-ink mt-0.5 font-semibold leading-snug">
+          <a href={`/tutorials/#${data.series.id}`} class="text-ink no-underline hover:underline">
+            {series?.data.title}
+          </a>
+        </h2>
+        <ol class="mt-4 space-y-1 text-[0.95rem]">
+          {parts.map((part) => (
+            <li>
+              <a
+                href={entryUrl(part)}
+                aria-current={part.id === entry.id ? "page" : undefined}
+                class="text-muted hover:text-ink aria-[current=page]:bg-raised aria-[current=page]:text-ink grid grid-cols-[1.5rem_1fr] rounded-sm px-2 py-1.5 no-underline aria-[current=page]:font-medium"
+              >
+                <span class="tabular-nums">{part.data.order}</span>
+                <span>{part.data.title}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+        <div class="mt-8 hidden lg:block">
+          <TableOfContents headings={headings} />
+        </div>
+      </nav>
+    </aside>
+
+    <article>
+      <header class="max-w-[68ch]">
+        <div class="flex flex-wrap gap-1.5">
+          <Badge href="/tutorials/">Tutorial</Badge>
+          <Badge href={`/topics/${data.pillar}/`}>{PILLAR_NAMES[data.pillar]}</Badge>
+          <Badge>{difficulty}</Badge>
+          {data.draft && <Badge tone="warn">Draft, not published</Badge>}
+        </div>
+        <p class="text-muted mt-5 text-sm">
+          Part {data.order} of {parts.length}
+        </p>
+        <h1 class="text-ink mt-1 text-[clamp(2rem,4.4vw,3rem)] leading-[1.08] font-semibold tracking-[-0.025em] text-balance">
+          {data.title}
+        </h1>
+        <p class="text-muted mt-4 text-lg leading-relaxed">{data.description}</p>
+        <p class="text-muted mt-5 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+          <span>About {data.minutes} minutes to complete</span>
+          <span>
+            Published <time datetime={data.date.toISOString()}>{formatDate(data.date)}</time>
+          </span>
+        </p>
+        <div class="mt-5">
+          <VerifiedBadge date={data.lastVerified} />
+        </div>
+      </header>
+
+      {(data.prerequisites.length > 0 || data.licensing.length > 0) && (
+        <section
+          aria-labelledby="before-heading"
+          class="bg-raised mt-8 grid max-w-[68ch] gap-6 rounded-md p-5 sm:grid-cols-2"
+        >
+          <h2 id="before-heading" class="sr-only">
+            Before you start
+          </h2>
+          {data.prerequisites.length > 0 && (
+            <div>
+              <h3 class="text-ink font-semibold">You'll need</h3>
+              <ul class="text-ink mt-2 list-disc space-y-1 pl-5 text-[0.95rem]">
+                {data.prerequisites.map((p) => (
+                  <li>{p}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {data.licensing.length > 0 && (
+            <div>
+              <h3 class="text-ink font-semibold">Licenses</h3>
+              <ul class="text-ink mt-2 list-disc space-y-1 pl-5 text-[0.95rem]">
+                {data.licensing.map((l) => (
+                  <li>{l}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </section>
+      )}
+
+      <div class="prose-site mt-10">
+        <Content components={mdxComponents} />
+      </div>
+
+      <nav aria-label="Series" class="mt-14 grid max-w-[68ch] gap-4 sm:grid-cols-2">
+        {prev ? (
+          <a
+            href={entryUrl(prev)}
+            class="border-rule hover:border-ink block rounded-md border p-4 no-underline"
+          >
+            <span class="text-muted block text-sm">Previous: part {prev.data.order}</span>
+            <span class="text-ink mt-1 block font-medium">{prev.data.title}</span>
+          </a>
+        ) : (
+          <span />
+        )}
+        {next && (
+          <a
+            href={entryUrl(next)}
+            class="border-rule hover:border-ink block rounded-md border p-4 text-right no-underline"
+          >
+            <span class="text-muted block text-sm">Next: part {next.data.order}</span>
+            <span class="text-ink mt-1 block font-medium">{next.data.title}</span>
+          </a>
+        )}
+      </nav>
+
+      <EntryFooter entry={entry} relatedEntries={relatedEntries} />
+    </article>
+  </div>
+</BaseLayout>

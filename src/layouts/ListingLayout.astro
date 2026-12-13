@@ -1,0 +1,23 @@
+---
+// Page layout for every list of entries: a heading, a short intro, then the list.
+import BaseLayout from "./BaseLayout.astro";
+
+interface Props {
+  title: string;
+  intro: string;
+  description?: string;
+}
+
+const { title, intro, description = intro } = Astro.props;
+---
+
+<BaseLayout title={title} description={description}>
+  <header class="max-w-[60ch] pt-14 pb-8">
+    <h1 class="text-ink text-[clamp(2.2rem,5vw,3.4rem)] leading-[1.05] font-semibold tracking-[-0.03em]">
+      {title}
+    </h1>
+    <p class="text-muted mt-4 text-lg leading-relaxed">{intro}</p>
+    <slot name="header" />
+  </header>
+  <slot />
+</BaseLayout>

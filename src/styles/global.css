@@ -19,6 +19,7 @@
   --color-link: var(--link);
   --color-change: var(--change);
   --color-added: var(--added);
+  --color-warn: var(--warn);
 
   --radius-sm: 3px;
   --radius-md: 6px;
@@ -33,6 +34,7 @@
   --link: #1e6b58;
   --change: #d99a00;
   --added: #2f8f5b;
+  --warn: #b4372c;
   color-scheme: light;
 }
 
@@ -45,6 +47,7 @@
   --link: #6cc9ab;
   --change: #f0b62e;
   --added: #5cc48a;
+  --warn: #f08a7e;
   color-scheme: dark;
 }
 
@@ -98,6 +101,19 @@
     --tw-prose-counters: var(--muted);
     --tw-prose-th-borders: var(--rule);
     --tw-prose-td-borders: var(--rule);
+  }
+  /* Inline code: a quiet chip instead of the plugin's literal backticks. */
+  .prose-site :where(code):not(:where(pre *, .expressive-code *))::before,
+  .prose-site :where(code):not(:where(pre *, .expressive-code *))::after {
+    content: none;
+  }
+  .prose-site :where(code):not(:where(pre *, .expressive-code *)) {
+    background: var(--raised);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+    padding: 0.1em 0.35em;
+    font-weight: 500;
+    font-size: 0.88em;
   }
 
   /* The signature: a diff-style gutter marking what a row is (new, changed, preview). */

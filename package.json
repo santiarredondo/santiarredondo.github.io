@@ -15,7 +15,8 @@
     "spell": "cspell --no-progress \"src/**/*.{md,mdx,astro}\" \"*.md\" \"docs/**/*.md\"",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "ci": "npm run lint:md && npm run spell && npm run format:check && npm run check && npm run build"
+    "ci": "npm run lint:md && npm run spell && npm run format:check && npm run check && npm run build",
+    "new": "tsx scripts/new.ts"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.1.6",
@@ -24,7 +25,8 @@
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@fontsource-variable/schibsted-grotesk": "^5.3.1",
     "astro": "^7.4.14",
-    "astro-expressive-code": "^0.44.4"
+    "astro-expressive-code": "^0.44.4",
+    "reading-time": "^1.5.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
@@ -36,6 +38,7 @@
     "prettier": "^3.10.2",
     "prettier-plugin-astro": "^1.1.2",
     "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
     "typescript": "^6.0.3"
   }
 }

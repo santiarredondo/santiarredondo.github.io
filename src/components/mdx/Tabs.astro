@@ -1,0 +1,105 @@
+---
+// Usage in MDX:
+// <Tabs>
+//   <Tab label="Portal">...</Tab>
+//   <Tab label="PowerShell">...</Tab>
+// </Tabs>
+// Picking a tab switches every tab group on the page with the same label, and is remembered.
+// Without JavaScript, all panels show, each under its own heading.
+---
+
+<div class="tabs my-7" data-tabs>
+  <div role="tablist" class="border-rule flex flex-wrap gap-1 border-b" hidden></div>
+  <div class="tab-panels">
+    <slot />
+  </div>
+</div>
+
+<script>
+  const KEY = "preferred-tab";
+
+  function activate(group: HTMLElement, label: string) {
+    const buttons = group.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+    const panels = group.querySelectorAll<HTMLElement>('[role="tabpanel"]');
+    let found = false;
+    buttons.forEach((b) => (found ||= b.dataset.label === label));
+    if (!found) return false;
+    buttons.forEach((b) => {
+      const on = b.dataset.label === label;
+      b.setAttribute("aria-selected", String(on));
+      b.tabIndex = on ? 0 : -1;
+    });
+    panels.forEach((p) => (p.hidden = p.dataset.label !== label));
+    return true;
+  }
+
+  const groups = document.querySelectorAll<HTMLElement>("[data-tabs]");
+  groups.forEach((group, g) => {
+    const list = group.querySelector<HTMLElement>('[role="tablist"]')!;
+    const panels = [...group.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
+    panels.forEach((panel, i) => {
+      const label = panel.dataset.label ?? `Tab ${i + 1}`;
+      const id = `tabs-${g}-${i}`;
+      panel.id = `${id}-panel`;
+      panel.setAttribute("aria-labelledby", id);
+      panel.querySelector(".tab-heading")?.remove();
+      const button = document.createElement("button");
+      button.type = "button";
+      button.role = "tab";
+      button.id = id;
+      button.dataset.label = label;
+      button.textContent = label;
+      button.setAttribute("aria-controls", panel.id);
+      button.className = "tab-button";
+      button.addEventListener("click", () => {
+        localStorage.setItem(KEY, label);
+        groups.forEach((other) => activate(other, label));
+      });
+      button.addEventListener("keydown", (e) => {
+        const buttons = [...list.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+        const at = buttons.indexOf(button);
+        const next =
+          e.key === "ArrowRight"
+            ? buttons[(at + 1) % buttons.length]
+            : e.key === "ArrowLeft"
+              ? buttons[(at - 1 + buttons.length) % buttons.length]
+              : undefined;
+        if (next) {
+          e.preventDefault();
+          next.focus();
+          next.click();
+        }
+      });
+      list.append(button);
+    });
+    list.hidden = false;
+    const saved = localStorage.getItem(KEY);
+    if (!saved || !activate(group, saved)) activate(group, panels[0]?.dataset.label ?? "");
+  });
+</script>
+
+<style>
+  :global(.tab-button) {
+    margin-bottom: -1px;
+    padding: 0.45rem 0.8rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    color: var(--muted);
+    font-size: 0.92rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  :global(.tab-button:hover) {
+    color: var(--ink);
+  }
+  :global(.tab-button[aria-selected="true"]) {
+    color: var(--ink);
+    border-color: var(--rule);
+    border-bottom-color: var(--paper);
+    background: var(--paper);
+    box-shadow: inset 0 2px 0 var(--change);
+  }
+  .tab-panels :global([role="tabpanel"]) {
+    padding-top: 0.25rem;
+  }
+</style>
