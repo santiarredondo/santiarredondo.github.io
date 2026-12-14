@@ -1,0 +1,80 @@
+---
+// A course's badge, drawn as a version tag in the product's colour with the course level on it.
+// It shows as not earned until every module in the course is marked complete in this browser
+// (LabProgressScript sets data-earned). Decorative: the badge name is always written next to it.
+import type { CollectionEntry } from "astro:content";
+import { PRODUCT_GLYPHS } from "@/lib/product-glyphs";
+
+interface Props {
+  course: CollectionEntry<"courses">;
+  total: number;
+  class?: string;
+}
+const { course, total, class: className } = Astro.props;
+---
+
+<svg
+  viewBox="0 0 112 64"
+  aria-hidden="true"
+  class:list={["course-badge", className]}
+  style={`--p: var(--p-${course.data.pillar})`}
+  data-lab-earned={course.id}
+  data-lab-total={total}
+  data-earned="false"
+>
+  <path class="tag" d="M18 3h84a7 7 0 0 1 7 7v44a7 7 0 0 1-7 7H18L3 32Z"></path>
+  <circle class="hole" cx="17" cy="32" r="4"></circle>
+  <g transform="translate(30 20) scale(1)">
+    <path
+      class="glyph"
+      d={PRODUCT_GLYPHS[course.data.pillar]}
+      fill="none"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    ></path>
+  </g>
+  <text class="level" x="60" y="38">
+    {course.data.level}
+  </text>
+</svg>
+
+<style>
+  .course-badge {
+    width: 7rem;
+    height: auto;
+    overflow: visible;
+  }
+  .tag {
+    fill: transparent;
+    stroke: var(--rule);
+    stroke-width: 2;
+    stroke-dasharray: 5 4;
+  }
+  .hole {
+    fill: var(--rule);
+  }
+  .glyph {
+    stroke: var(--muted);
+  }
+  .level {
+    fill: var(--muted);
+    font-size: 15px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .course-badge[data-earned="true"] .tag {
+    fill: color-mix(in srgb, var(--p) 16%, transparent);
+    stroke: var(--p);
+    stroke-dasharray: none;
+  }
+  .course-badge[data-earned="true"] .hole {
+    fill: var(--p);
+  }
+  .course-badge[data-earned="true"] .glyph {
+    stroke: var(--p);
+  }
+  .course-badge[data-earned="true"] .level {
+    fill: var(--ink);
+  }
+</style>

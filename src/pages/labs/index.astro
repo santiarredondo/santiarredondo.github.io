@@ -3,6 +3,7 @@ import ListingLayout from "@/layouts/ListingLayout.astro";
 import EmptyState from "@/components/EmptyState.astro";
 import ProductTile from "@/components/ProductTile.astro";
 import LabProgressScript from "@/components/labs/LabProgressScript.astro";
+import RankPanel from "@/components/labs/RankPanel.astro";
 import { PILLAR_NAMES } from "@/lib/taxonomy";
 import { getCourses, labUrl } from "@/lib/labs";
 
@@ -17,6 +18,7 @@ const levels = [...new Set(courses.map((c) => c.data.level))];
   <p slot="header" class="mt-4 text-sm">
     <a href="/verified/">See when each one was last verified</a>
   </p>
+  {courses.length > 0 && <RankPanel courses={courses} />}
   {courses.length ? (
     <div class="space-y-12">
       {levels.map((level) => {
