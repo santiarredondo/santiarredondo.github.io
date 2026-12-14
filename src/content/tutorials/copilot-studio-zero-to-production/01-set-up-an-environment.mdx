@@ -1,0 +1,77 @@
+---
+title: Set up an environment for building agents
+description: Create a developer environment so you can build Copilot Studio agents without touching your organization's default environment.
+date: 2026-12-13
+author: santi
+pillar: copilot-studio
+topics: [alm, agents]
+tags: [environments, power-platform]
+series: copilot-studio-zero-to-production
+order: 1
+difficulty: beginner
+minutes: 20
+prerequisites:
+  - A work account in a Microsoft 365 tenant
+  - Permission to create environments, or an admin who can create one for you
+licensing:
+  - A Copilot Studio license or trial
+draft: true
+---
+
+{/* DRAFT: run every step in your demo tenant, add screenshots, then add lastVerified and set draft: false. */}
+
+Agents you build in Copilot Studio live in a Power Platform environment. Building in your
+own developer environment keeps experiments out of the default environment that everyone in
+your organization shares.
+
+## Why not use the default environment
+
+Every tenant has a default environment, and every licensed user can build in it. That makes
+it the wrong place to learn: other people can see your work, and your admin may lock it down
+with policies you'll trip over halfway through a tutorial.
+
+<Callout type="note">
+  Your organization's admins can turn off developer environment creation. If the steps below
+  are blocked, ask them to create an environment for you.
+</Callout>
+
+## Create a developer environment
+
+<Tabs>
+  <Tab label="Copilot Studio">
+
+<Steps>
+
+1. Sign in to [Copilot Studio](https://copilotstudio.microsoft.com).
+2. Open the environment picker in the top bar.
+3. Choose the option to create a new environment, and give it a name you'll recognize,
+   such as `dev-yourname`.
+4. Wait for the environment to finish provisioning, then switch to it.
+
+</Steps>
+
+  </Tab>
+  <Tab label="Power Platform admin center">
+
+<Steps>
+
+1. Sign in to the [Power Platform admin center](https://admin.powerplatform.microsoft.com).
+2. Go to **Environments** and select **New**.
+3. Enter a name, and set the type to **Developer**.
+4. Select **Save**, then wait for the status to show as ready.
+
+</Steps>
+
+  </Tab>
+</Tabs>
+
+**Result:** the environment picker in Copilot Studio shows your new environment.
+
+## Troubleshooting
+
+{/* TODO: add the errors you hit while testing, with the fix for each. */}
+
+## Further reading
+
+- [Create a developer environment](https://learn.microsoft.com/en-us/power-platform/developer/create-developer-environment) on Microsoft Learn
+- [Copilot Studio licensing](https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-licensing-subscriptions) on Microsoft Learn

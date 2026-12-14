@@ -1,0 +1,40 @@
+---
+// Usage in MDX: <Callout type="warning" title="Optional title">Text</Callout>
+interface Props {
+  type?: "note" | "tip" | "warning" | "preview";
+  title?: string;
+}
+
+const { type = "note", title } = Astro.props;
+const defaults = {
+  note: "Note",
+  tip: "Tip",
+  warning: "Warning",
+  preview: "Preview feature",
+};
+const rail = {
+  note: "before:bg-link",
+  tip: "before:bg-added",
+  warning: "before:bg-warn",
+  preview: "before:bg-change",
+};
+---
+
+<aside
+  class:list={[
+    "not-prose bg-raised relative my-7 rounded-r-md py-4 pr-5 pl-6 text-[0.98rem] leading-relaxed",
+    "before:absolute before:top-0 before:bottom-0 before:left-0 before:w-[3px] before:content-['']",
+    rail[type],
+  ]}
+  role={type === "warning" ? "note" : undefined}
+>
+  <p class="text-ink font-semibold">{title ?? defaults[type]}</p>
+  <div class="callout-body text-ink mt-1 [&_a]:underline [&_code]:font-mono [&_code]:text-[0.9em] [&>*+*]:mt-2">
+    <slot />
+  </div>
+  {type === "preview" && !title && (
+    <p class="text-muted mt-2 text-sm">
+      Preview features can change or be removed before general availability.
+    </p>
+  )}
+</aside>

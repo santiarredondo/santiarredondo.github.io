@@ -1,0 +1,135 @@
+---
+// Page layout for articles, updates and news items.
+import { getEntry, render } from "astro:content";
+import { Image } from "astro:assets";
+import BaseLayout from "./BaseLayout.astro";
+import Badge from "@/components/Badge.astro";
+import TableOfContents from "@/components/TableOfContents.astro";
+import EntryFooter from "@/components/EntryFooter.astro";
+import { mdxComponents } from "@/components/mdx";
+import { PILLAR_NAMES, STATUS_LABELS } from "@/lib/taxonomy";
+import {
+  KIND_LABELS,
+  formatDate,
+  getAllEntries,
+  kindUrl,
+  minutesToRead,
+  related,
+  type AnyEntry,
+} from "@/lib/content";
+
+interface Props {
+  entry: Exclude<AnyEntry, { collection: "tutorials" }>;
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content, headings } = await render(entry);
+const author = await getEntry(data.author);
+const relatedEntries = related(entry, await getAllEntries());
+---
+
+<BaseLayout title={data.title} description={data.description}>
+  <div class="grid gap-x-16 pt-12 pb-4 lg:grid-cols-[minmax(0,1fr)_14rem]">
+    <article>
+      <header class="max-w-[68ch]">
+        <div class="flex flex-wrap gap-1.5">
+          <Badge href={kindUrl(entry.collection)}>{KIND_LABELS[entry.collection]}</Badge>
+          <Badge href={`/topics/${data.pillar}/`}>{PILLAR_NAMES[data.pillar]}</Badge>
+          {data.draft && <Badge tone="warn">Draft, not published</Badge>}
+        </div>
+        <h1 class="text-ink mt-4 text-[clamp(2rem,4.4vw,3rem)] leading-[1.08] font-semibold tracking-[-0.025em] text-balance">
+          {data.title}
+        </h1>
+        <p class="text-muted mt-4 text-lg leading-relaxed">{data.description}</p>
+        <p class="text-muted mt-5 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+          <span>
+            Published <time datetime={data.date.toISOString()}>{formatDate(data.date)}</time>
+          </span>
+          {data.updated && (
+            <span>
+              Updated <time datetime={data.updated.toISOString()}>{formatDate(data.updated)}</time>
+            </span>
+          )}
+          <span>{minutesToRead(entry)} min read</span>
+          {author && <a href={`/authors/${author.id}/`}>{author.data.name}</a>}
+        </p>
+      </header>
+
+      {entry.collection === "updates" && (
+        <dl class="bg-raised mt-8 grid max-w-[68ch] gap-x-8 gap-y-3 rounded-md p-5 text-sm sm:grid-cols-3">
+          <div>
+            <dt class="text-muted">Product</dt>
+            <dd class="text-ink mt-0.5 font-medium">{entry.data.product}</dd>
+          </div>
+          <div>
+            <dt class="text-muted">Status</dt>
+            <dd class="mt-1">
+              <Badge tone={entry.data.status === "preview" ? "change" : "neutral"}>
+                {STATUS_LABELS[entry.data.status]}
+              </Badge>
+            </dd>
+          </div>
+          <div>
+            <dt class="text-muted">Do you need to act?</dt>
+            <dd
+              class:list={[
+                "mt-0.5 font-medium",
+                entry.data.actionRequired ? "text-warn" : "text-ink",
+              ]}
+            >
+              {entry.data.actionRequired ? "Yes, see below" : "No"}
+            </dd>
+          </div>
+          <div class="sm:col-span-3">
+            <dt class="text-muted">Source</dt>
+            <dd class="mt-0.5 break-words">
+              <a href={entry.data.sourceUrl} rel="noopener">
+                {entry.data.sourceUrl}
+              </a>
+            </dd>
+          </div>
+        </dl>
+      )}
+
+      {data.cover && (
+        <Image
+          src={data.cover}
+          alt={data.coverAlt ?? ""}
+          class="border-rule mt-10 w-full max-w-[68ch] rounded-md border"
+          widths={[680, 1360]}
+          sizes="(min-width: 760px) 680px, 100vw"
+          loading="eager"
+        />
+      )}
+
+      {entry.collection === "news" && entry.data.myTake && (
+        <aside class="gutter mt-8 max-w-[68ch]" data-state="changed" aria-label="My take">
+          <p class="text-ink font-semibold">My take</p>
+          <p class="text-ink mt-1 text-lg leading-relaxed">{entry.data.myTake}</p>
+        </aside>
+      )}
+
+      <div class="prose-site mt-10">
+        <Content components={mdxComponents} />
+      </div>
+
+      {entry.collection === "news" && (
+        <p class="mt-8 max-w-[68ch]">
+          Read the original:{" "}
+          <a href={entry.data.sourceUrl} rel="noopener">
+            {entry.data.sourceName}
+          </a>
+        </p>
+      )}
+
+      <EntryFooter entry={entry} relatedEntries={relatedEntries} />
+    </article>
+
+    <aside class="hidden lg:block">
+      <div class="sticky top-8 pt-2">
+        <TableOfContents headings={headings} />
+      </div>
+    </aside>
+  </div>
+</BaseLayout>

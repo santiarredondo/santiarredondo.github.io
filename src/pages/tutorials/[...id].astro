@@ -1,0 +1,15 @@
+---
+import type { GetStaticPaths } from "astro";
+import TutorialLayout from "@/layouts/TutorialLayout.astro";
+import { getEntries } from "@/lib/content";
+
+export const getStaticPaths = (async () =>
+  (await getEntries("tutorials")).map((entry) => ({
+    params: { id: entry.id },
+    props: { entry },
+  }))) satisfies GetStaticPaths;
+
+const { entry } = Astro.props;
+---
+
+<TutorialLayout entry={entry} />

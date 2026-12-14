@@ -5,6 +5,8 @@
     "MD033": false,
     "MD041": false,
     "MD060": false,
+    // MDX comments ({/* ... */}) look like emphasis to markdownlint.
+    "MD037": false,
     "MD025": { "front_matter_title": "" },
   },
   "globs": ["**/*.{md,mdx}"],

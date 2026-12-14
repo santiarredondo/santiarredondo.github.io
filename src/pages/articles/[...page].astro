@@ -1,0 +1,29 @@
+---
+import type { GetStaticPaths } from "astro";
+import ListingLayout from "@/layouts/ListingLayout.astro";
+import ListingRow from "@/components/ListingRow.astro";
+import Pagination from "@/components/Pagination.astro";
+import EmptyState from "@/components/EmptyState.astro";
+import { getEntries } from "@/lib/content";
+
+export const getStaticPaths = (async ({ paginate }) =>
+  paginate(await getEntries("posts"), { pageSize: 15 })) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+---
+
+<ListingLayout
+  title="Articles"
+  intro="Deep dives, architecture notes and opinions on building with Microsoft's cloud and AI tools."
+>
+  {page.data.length ? (
+    <ul class="border-rule border-t">
+      {page.data.map((entry) => (
+        <ListingRow entry={entry} showKind={false} headingLevel="h2" />
+      ))}
+    </ul>
+  ) : (
+    <EmptyState message="No articles yet." />
+  )}
+  <Pagination page={page} />
+</ListingLayout>

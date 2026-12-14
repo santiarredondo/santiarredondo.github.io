@@ -19,6 +19,10 @@ export default defineConfig({
       styleOverrides: {
         codeFontFamily: "'JetBrains Mono Variable', ui-monospace, monospace",
         borderRadius: "4px",
+        frames: {
+          editorActiveTabIndicatorTopColor: "var(--change)",
+          terminalTitlebarDotsOpacity: "0.35",
+        },
       },
     }),
     mdx(),

@@ -1,0 +1,40 @@
+---
+import ListingLayout from "@/layouts/ListingLayout.astro";
+import ListingRow from "@/components/ListingRow.astro";
+import EmptyState from "@/components/EmptyState.astro";
+import { getEntries } from "@/lib/content";
+
+const updates = await getEntries("updates");
+// Group into months, newest first, like a changelog.
+const months = new Map<string, typeof updates>();
+for (const u of updates) {
+  const key = u.data.date.toLocaleDateString("en-GB", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+  months.set(key, [...(months.get(key) ?? []), u]);
+}
+---
+
+<ListingLayout
+  title="Updates"
+  intro="What changed in Copilot Studio, Microsoft 365 Copilot, Azure and Intune: new features, previews reaching general availability, and retirements you need to plan for."
+>
+  {updates.length ? (
+    [...months].map(([month, items]) => (
+      <section aria-labelledby={`m-${month}`} class="mb-12">
+        <h2 id={`m-${month}`} class="text-ink text-xl font-semibold tracking-tight">
+          {month}
+        </h2>
+        <ul class="border-rule mt-3 border-t">
+          {items.map((entry) => (
+            <ListingRow entry={entry} showKind={false} />
+          ))}
+        </ul>
+      </section>
+    ))
+  ) : (
+    <EmptyState message="No updates yet." />
+  )}
+</ListingLayout>

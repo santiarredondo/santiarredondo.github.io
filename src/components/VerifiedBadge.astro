@@ -1,0 +1,43 @@
+---
+// Shows when the tutorial's steps were last run. Turns amber once the date is older than
+// STALE_AFTER_DAYS. The age is worked out in the reader's browser, so it stays right
+// even if the site hasn't been rebuilt.
+import { formatDate } from "@/lib/content";
+import { STALE_AFTER_DAYS } from "@/lib/taxonomy";
+
+interface Props {
+  date?: Date;
+}
+
+const { date } = Astro.props;
+---
+
+{date ? (
+  <p
+    class="verified border-added/40 text-ink inline-flex items-center gap-2 rounded-sm border px-2 py-1 text-sm"
+    data-verified={date.toISOString()}
+    data-stale-after={STALE_AFTER_DAYS}
+  >
+    <span class="verified-dot bg-added size-2 rounded-full" aria-hidden="true" />
+    <span>
+      Steps last verified {formatDate(date)}
+      <span class="verified-stale hidden">. Some steps may have changed since.</span>
+    </span>
+  </p>
+) : (
+  <p class="border-rule text-muted inline-flex rounded-sm border px-2 py-1 text-sm">
+    Steps not yet verified
+  </p>
+)}
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-verified]").forEach((el) => {
+    const days = (Date.now() - Date.parse(el.dataset.verified!)) / 86_400_000;
+    if (days > Number(el.dataset.staleAfter)) {
+      el.classList.replace("border-added/40", "border-change");
+      el.classList.add("bg-change/15");
+      el.querySelector(".verified-dot")?.classList.replace("bg-added", "bg-change");
+      el.querySelector(".verified-stale")?.classList.remove("hidden");
+    }
+  });
+</script>
