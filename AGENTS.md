@@ -8,6 +8,8 @@
 - Dark is the default theme; light is the reader's choice. Check both after visual changes.
 - Cards (`Card.astro`) are for things readers browse and pick. Updates and news stay as rows.
 - Site name, navigation and topic pillars are in `src/config.ts`.
+- Lab rank names are `RANKS` in `src/config.ts`. The About page photo is
+  `src/assets/about/portrait.jpg` (or .png, .webp); without it, initials show.
 - Run `npm run ci` before you open a pull request. It must pass.
 - Drafts (`draft: true`) render in `npm run dev` and in builds with `SHOW_DRAFTS=true`, never in
   the deploy build. Never set `SHOW_DRAFTS` in the deploy workflow.

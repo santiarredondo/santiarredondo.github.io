@@ -2,6 +2,7 @@
 import type { GetStaticPaths } from "astro";
 import ListingLayout from "@/layouts/ListingLayout.astro";
 import LabProgressScript from "@/components/labs/LabProgressScript.astro";
+import CourseBadge from "@/components/labs/CourseBadge.astro";
 import { getCourses, labUrl, progressKey } from "@/lib/labs";
 
 export const getStaticPaths = (async () =>
@@ -15,24 +16,32 @@ const total = course.modules.length;
 ---
 
 <ListingLayout title={course.data.title} intro={course.data.description}>
-  <div slot="header" class="mt-6 max-w-sm">
-    <p class="text-muted text-sm">
-      Level {course.data.level}: {course.data.levelName} · about {course.minutes} minutes
-    </p>
-    <progress
-      class="lab-progress mt-3"
-      data-lab-bar={course.id}
-      data-lab-total={total}
-      max={total}
-      value="0"
-      aria-label="Course progress"
-    ></progress>
-    <p class="text-muted mt-1.5 text-sm" data-lab-count={course.id} data-lab-total={total}>
-      {total} modules
-    </p>
-    <p hidden data-lab-badge={course.id} data-lab-total={total} class="text-added mt-2 font-medium">
-      Complete: {course.data.badge} badge earned.
-    </p>
+  <div slot="header" class="mt-6 flex max-w-xl items-center gap-6">
+    <CourseBadge course={course} total={total} class="shrink-0" />
+    <div class="min-w-0 flex-1">
+      <p class="text-muted text-sm">
+        Level {course.data.level}: {course.data.levelName}, about {course.minutes} minutes
+      </p>
+      <progress
+        class="lab-progress mt-3"
+        data-lab-bar={course.id}
+        data-lab-total={total}
+        max={total}
+        value="0"
+        aria-label="Course progress"
+      ></progress>
+      <p class="text-muted mt-1.5 text-sm" data-lab-count={course.id} data-lab-total={total}>
+        {total} modules
+      </p>
+      <p
+        hidden
+        data-lab-badge={course.id}
+        data-lab-total={total}
+        class="text-added mt-2 font-medium"
+      >
+        Complete. You've earned the {course.data.badge} badge.
+      </p>
+    </div>
   </div>
   <ol class="border-rule border-t">
     {course.modules.map((m) => (

@@ -5,6 +5,7 @@
 //   data-lab-count="course" data-lab-total   text becomes "2 of 5 modules complete"
 //   data-lab-bar="course" data-lab-total     a <progress> element whose value is set
 //   data-lab-badge="course" data-lab-total   shown only once every module is complete
+//   data-lab-earned="course" data-lab-total  gets data-earned="true" once every module is complete
 //   data-lab-toggle="course/module"          button that marks the module complete or not
 ---
 
@@ -35,6 +36,9 @@
     });
     document.querySelectorAll<HTMLElement>("[data-lab-badge]").forEach((el) => {
       el.hidden = doneIn(el.dataset.labBadge!) < Number(el.dataset.labTotal);
+    });
+    document.querySelectorAll<SVGElement>("[data-lab-earned]").forEach((el) => {
+      el.dataset.earned = String(doneIn(el.dataset.labEarned!) >= Number(el.dataset.labTotal));
     });
     document.querySelectorAll<HTMLButtonElement>("[data-lab-toggle]").forEach((btn) => {
       const done = Boolean(progress[btn.dataset.labToggle!]);

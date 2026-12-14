@@ -1,0 +1,150 @@
+---
+// The reader's lab rank and badges, shown at the top of /labs/. Everything is worked out from
+// the progress saved in this browser; without JavaScript the ladder shows with nothing reached.
+import { RANKS } from "@/config";
+import CourseBadge from "./CourseBadge.astro";
+import { progressKey, type Course } from "@/lib/labs";
+
+interface Props {
+  courses: Course[];
+}
+const { courses } = Astro.props;
+const modules = courses.flatMap((c) => c.modules.map(progressKey));
+---
+
+<section
+  aria-labelledby="rank-heading"
+  class="border-rule bg-raised mb-14 rounded-xl border p-6 sm:p-8"
+  data-rank-panel
+  data-modules={JSON.stringify(modules)}
+  data-ranks={JSON.stringify(RANKS)}
+>
+  <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto]">
+    <div>
+      <h2 id="rank-heading" class="text-muted text-sm font-normal">
+        Your rank
+      </h2>
+      <p class="text-ink mt-1 text-3xl font-semibold tracking-tight" data-rank-name>
+        {RANKS[0].name}
+      </p>
+      <p class="text-muted mt-1" data-rank-summary>
+        {RANKS[0].summary}
+      </p>
+      <ol class="rank-ladder mt-6" aria-label="Ranks, from first to last">
+        {RANKS.map((r, i) => (
+          <li data-rank-step={i} data-reached={i === 0 ? "true" : "false"}>
+            <span class="rank-dot" aria-hidden="true" />
+            <span class="rank-label">{r.name}</span>
+            <span class="sr-only" data-rank-state>
+              {i === 0 ? ", your rank" : ""}
+            </span>
+          </li>
+        ))}
+      </ol>
+      <p class="text-muted mt-5 text-sm" data-rank-next>
+        {modules.length} modules in all. Mark modules complete as you finish them.
+      </p>
+    </div>
+    <div>
+      <h3 class="text-muted text-sm font-normal">Course badges</h3>
+      <ul class="mt-3 flex flex-wrap gap-5">
+        {courses.map((c) => (
+          <li class="w-28">
+            <a href={`/labs/${c.id}/`} class="group block no-underline">
+              <CourseBadge course={c} total={c.modules.length} />
+              <span class="text-ink mt-2 block text-sm leading-snug group-hover:underline">
+                {c.data.badge}
+              </span>
+              <span class="text-muted block text-xs" data-badge-state={c.id}>
+                Not earned yet
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script>
+  const panel = document.querySelector<HTMLElement>("[data-rank-panel]");
+  if (panel) {
+    const modules: string[] = JSON.parse(panel.dataset.modules!);
+    const ranks: { at: number; name: string; summary: string }[] = JSON.parse(panel.dataset.ranks!);
+    let progress: Record<string, true> = {};
+    try {
+      progress = JSON.parse(localStorage.getItem("lab-progress") ?? "{}");
+    } catch {}
+    const done = modules.filter((m) => progress[m]).length;
+    const share = modules.length ? done / modules.length : 0;
+    const index = ranks.reduce(
+      (best, r, i) => (share >= r.at && (r.at > 0 || done === 0) ? i : best),
+      0,
+    );
+    const rank = ranks[index]!;
+    panel.querySelector("[data-rank-name]")!.textContent = rank.name;
+    panel.querySelector("[data-rank-summary]")!.textContent = rank.summary;
+    panel.querySelectorAll<HTMLElement>("[data-rank-step]").forEach((li) => {
+      const i = Number(li.dataset.rankStep);
+      li.dataset.reached = String(i <= index);
+      if (i === index) li.setAttribute("aria-current", "step");
+      else li.removeAttribute("aria-current");
+      li.querySelector("[data-rank-state]")!.textContent =
+        i === index ? ", your rank" : i < index ? ", reached" : "";
+    });
+    const next = ranks[index + 1];
+    const needed = next ? Math.max(1, Math.ceil(next.at * modules.length) - done) : 0;
+    panel.querySelector("[data-rank-next]")!.textContent = next
+      ? `${done} of ${modules.length} modules complete. ${needed} more to reach ${next.name}.`
+      : `All ${modules.length} modules complete.`;
+    panel.querySelectorAll<HTMLElement>("[data-badge-state]").forEach((el) => {
+      const course = el.dataset.badgeState!;
+      const total = modules.filter((m) => m.startsWith(`${course}/`)).length;
+      const got = modules.filter((m) => m.startsWith(`${course}/`) && progress[m]).length;
+      el.textContent = got >= total ? "Earned" : `${got} of ${total} modules`;
+    });
+  }
+</script>
+
+<style>
+  .rank-ladder {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    position: relative;
+  }
+  .rank-ladder::before {
+    content: "";
+    position: absolute;
+    top: 0.45rem;
+    left: 0.45rem;
+    right: 0.45rem;
+    height: 2px;
+    background: var(--rule);
+  }
+  .rank-ladder li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .rank-dot {
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: 999px;
+    background: var(--paper);
+    box-shadow: inset 0 0 0 2px var(--rule);
+  }
+  .rank-ladder li[data-reached="true"] .rank-dot {
+    background: var(--added);
+    box-shadow: none;
+  }
+  .rank-ladder li[aria-current="step"] {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .rank-ladder li[aria-current="step"] .rank-dot {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--added) 30%, transparent);
+  }
+</style>

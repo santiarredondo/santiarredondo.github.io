@@ -56,3 +56,14 @@ export const PILLARS = [
     summary: "What changed across the Microsoft stack, with a note on whether it matters.",
   },
 ] as const;
+
+// Lab ranks, named after deployment rings. A reader's rank comes from the share of all lab
+// modules they've marked complete (worked out in their browser). Rename them freely; keep them
+// in order, starting at 0 and ending at 1.
+export const RANKS = [
+  { at: 0, name: "Sandbox", summary: "Nothing shipped yet. Every lab starts here." },
+  { at: 0.01, name: "Dev ring", summary: "Your first modules are done and working." },
+  { at: 0.25, name: "Test ring", summary: "A quarter of the labs are done." },
+  { at: 0.6, name: "Pilot ring", summary: "Most of the labs are done." },
+  { at: 1, name: "Production", summary: "Every lab module is done." },
+] as const;
