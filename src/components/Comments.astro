@@ -1,0 +1,75 @@
+---
+// giscus comments. Renders nothing until GISCUS.repoId and GISCUS.categoryId are set.
+// Loads only when the reader scrolls near it, and follows the site's light or dark theme.
+import { GISCUS } from "@/config";
+
+const enabled = Boolean(GISCUS.repoId && GISCUS.categoryId);
+---
+
+{enabled && (
+  <section aria-labelledby="comments-heading" class="mt-14 max-w-[68ch]" data-pagefind-ignore>
+    <h2 id="comments-heading" class="text-ink text-xl font-semibold tracking-tight">
+      Comments
+    </h2>
+    <p class="text-muted mt-1 text-sm">
+      Comments use GitHub Discussions. You need a GitHub account to post.
+    </p>
+    <div
+      id="giscus"
+      class="mt-6"
+      data-repo={GISCUS.repo}
+      data-repo-id={GISCUS.repoId}
+      data-category={GISCUS.category}
+      data-category-id={GISCUS.categoryId}
+    />
+  </section>
+)}
+
+<script>
+  const host = document.getElementById("giscus");
+  const theme = () => (document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+
+  if (host) {
+    const load = () => {
+      const s = document.createElement("script");
+      s.src = "https://giscus.app/client.js";
+      s.async = true;
+      s.crossOrigin = "anonymous";
+      const attrs: Record<string, string> = {
+        "data-repo": host.dataset.repo!,
+        "data-repo-id": host.dataset.repoId!,
+        "data-category": host.dataset.category!,
+        "data-category-id": host.dataset.categoryId!,
+        "data-mapping": "pathname",
+        "data-strict": "1",
+        "data-reactions-enabled": "1",
+        "data-emit-metadata": "0",
+        "data-input-position": "top",
+        "data-theme": theme(),
+        "data-lang": "en",
+        "data-loading": "lazy",
+      };
+      Object.entries(attrs).forEach(([k, v]) => s.setAttribute(k, v));
+      host.append(s);
+    };
+    new IntersectionObserver(
+      (entries, observer) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          observer.disconnect();
+          load();
+        }
+      },
+      { rootMargin: "400px" },
+    ).observe(host);
+
+    // Keep the comments in step with the theme toggle.
+    new MutationObserver(() => {
+      document
+        .querySelector<HTMLIFrameElement>("iframe.giscus-frame")
+        ?.contentWindow?.postMessage(
+          { giscus: { setConfig: { theme: theme() } } },
+          "https://giscus.app",
+        );
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  }
+</script>

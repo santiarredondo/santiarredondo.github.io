@@ -1,0 +1,47 @@
+name: Weekly link check
+
+# Checks every link on the live build, including links to other sites, once a week.
+# Opens (or updates) an issue listing broken links.
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Check all links
+        id: lychee
+        uses: lycheeverse/lychee-action@v2
+        with:
+          # Links to this site itself are checked offline against the build instead.
+          args: >-
+            --no-progress
+            --root-dir ${{ github.workspace }}/dist
+            --index-files index.html
+            --accept '200..=299,403,429'
+            --exclude '^https://santiarredondo\.github\.io'
+            --max-retries 3
+            'dist/**/*.html'
+          output: lychee/report.md
+          fail: false
+      - name: Open an issue if links are broken
+        if: steps.lychee.outputs.exit_code != 0
+        uses: peter-evans/create-issue-from-file@v6
+        with:
+          title: Broken links found
+          content-filepath: lychee/report.md
+          labels: broken-links

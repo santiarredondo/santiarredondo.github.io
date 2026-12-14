@@ -1,0 +1,67 @@
+name: Preview comment
+
+# Posts (or updates) one comment on the pull request with links to the preview build and
+# screenshots. Runs separately from the Quality workflow so the pull request's own code
+# never runs with permission to write comments.
+
+on:
+  workflow_run:
+    workflows: [Quality]
+    types: [completed]
+
+permissions:
+  actions: read
+  pull-requests: write
+
+jobs:
+  comment:
+    if: github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        id: result
+        continue-on-error: true
+        with:
+          name: preview-result
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          path: preview-result
+      - if: steps.result.outcome == 'success'
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const fs = require("fs");
+            const result = JSON.parse(fs.readFileSync("preview-result/result.json", "utf8"));
+            const run = context.payload.workflow_run;
+            const { owner, repo } = context.repo;
+            const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
+              owner, repo, run_id: run.id, per_page: 100,
+            });
+            const link = (name) => {
+              const a = artifacts.find((x) => x.name === name);
+              return a ? `https://github.com/${owner}/${repo}/actions/runs/${run.id}/artifacts/${a.id}` : null;
+            };
+            const marker = "<!-- site-preview -->";
+            const pages = result.urls.map((u) => `- \`${new URL(u).pathname}\``).join("\n");
+            const lines = [
+              marker,
+              `### Preview for ${run.head_sha.slice(0, 7)}`,
+              "",
+              `Quality checks: **${run.conclusion}** ([details](${run.html_url}))`,
+              "",
+              link("site-preview") ? `- [Download the built site](${link("site-preview")}) (drafts included). Unzip it and run \`npx serve\` in the folder.` : "",
+              link("screenshots") ? `- [Screenshots of changed posts](${link("screenshots")})` : "",
+              link("lighthouse-reports") ? `- [Lighthouse reports](${link("lighthouse-reports")})` : "",
+              "",
+              result.urls.length ? `Changed posts:\n${pages}` : "This pull request doesn't change any posts.",
+            ].filter((l) => l !== null);
+            const body = lines.join("\n");
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner, repo, issue_number: result.pr, per_page: 100,
+            });
+            const existing = comments.find((c) => c.body?.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number: result.pr, body });
+            }

@@ -6,5 +6,11 @@
   `added`, `warn`), never raw hex values in components.
 - Site name, navigation and topic pillars are in `src/config.ts`.
 - Run `npm run ci` before you open a pull request. It must pass.
+- Drafts (`draft: true`) render in `npm run dev` and in builds with `SHOW_DRAFTS=true`, never in
+  the deploy build. Never set `SHOW_DRAFTS` in the deploy workflow.
+- After visual changes, build with `SHOW_DRAFTS=true`, run `npx astro preview`, then
+  `npm run a11y`. It must report no problems in either theme.
+- This folder is on an iCloud-synced Desktop, which can create copies like `file 2.ts`. Don't
+  edit or commit them.
 - Writing: sentence case headings, plain verbs, prerequisites stated first, preview features
   labelled. Never include tenant IDs, domains, user names or secrets.

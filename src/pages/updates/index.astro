@@ -15,6 +15,8 @@ for (const u of updates) {
   });
   months.set(key, [...(months.get(key) ?? []), u]);
 }
+// Heading ids can't contain spaces: "December 2026" becomes "december-2026".
+const monthId = (label: string) => label.toLowerCase().replace(/\s+/g, "-");
 ---
 
 <ListingLayout
@@ -23,8 +25,8 @@ for (const u of updates) {
 >
   {updates.length ? (
     [...months].map(([month, items]) => (
-      <section aria-labelledby={`m-${month}`} class="mb-12">
-        <h2 id={`m-${month}`} class="text-ink text-xl font-semibold tracking-tight">
+      <section aria-labelledby={monthId(month)} class="mb-12">
+        <h2 id={monthId(month)} class="text-ink text-xl font-semibold tracking-tight">
           {month}
         </h2>
         <ul class="border-rule mt-3 border-t">

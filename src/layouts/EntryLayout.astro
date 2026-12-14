@@ -3,9 +3,11 @@
 import { getEntry, render } from "astro:content";
 import { Image } from "astro:assets";
 import BaseLayout from "./BaseLayout.astro";
+import { entryJsonLd, ogImageFor } from "@/lib/seo";
 import Badge from "@/components/Badge.astro";
 import TableOfContents from "@/components/TableOfContents.astro";
 import EntryFooter from "@/components/EntryFooter.astro";
+import Comments from "@/components/Comments.astro";
 import { mdxComponents } from "@/components/mdx";
 import { PILLAR_NAMES, STATUS_LABELS } from "@/lib/taxonomy";
 import {
@@ -29,9 +31,24 @@ const author = await getEntry(data.author);
 const relatedEntries = related(entry, await getAllEntries());
 ---
 
-<BaseLayout title={data.title} description={data.description}>
+<BaseLayout
+  title={data.title}
+  description={data.description}
+  ogImage={ogImageFor(entry)}
+  published={data.date}
+  jsonLd={entryJsonLd(entry, author?.data.name)}
+>
   <div class="grid gap-x-16 pt-12 pb-4 lg:grid-cols-[minmax(0,1fr)_14rem]">
-    <article>
+    <article data-pagefind-body>
+      <span hidden data-pagefind-filter="Type">
+        {KIND_LABELS[entry.collection]}
+      </span>
+      <span hidden data-pagefind-filter="Product">
+        {PILLAR_NAMES[data.pillar]}
+      </span>
+      <span hidden data-pagefind-meta="date">
+        {formatDate(data.date, "short")}
+      </span>
       <header class="max-w-[68ch]">
         <div class="flex flex-wrap gap-1.5">
           <Badge href={kindUrl(entry.collection)}>{KIND_LABELS[entry.collection]}</Badge>
@@ -123,7 +140,10 @@ const relatedEntries = related(entry, await getAllEntries());
         </p>
       )}
 
-      <EntryFooter entry={entry} relatedEntries={relatedEntries} />
+      <div data-pagefind-ignore>
+        <EntryFooter entry={entry} relatedEntries={relatedEntries} />
+      </div>
+      {entry.collection === "posts" && <Comments />}
     </article>
 
     <aside class="hidden lg:block">
