@@ -1,0 +1,157 @@
+---
+import ListingLayout from "@/layouts/ListingLayout.astro";
+import Badge from "@/components/Badge.astro";
+import EmptyState from "@/components/EmptyState.astro";
+import FilterChips from "@/components/FilterChips.astro";
+import ProductTile from "@/components/ProductTile.astro";
+import { formatDate } from "@/lib/content";
+import { STALE_AFTER_DAYS } from "@/lib/taxonomy";
+import { getVerifiable } from "@/lib/verification";
+
+const items = await getVerifiable();
+// The state is worked out again in the reader's browser, so it's right even if the site
+// hasn't been rebuilt. This build-time value is what shows without JavaScript.
+const stateOf = (d?: Date) =>
+  !d ? "unverified" : Date.now() - d.valueOf() > STALE_AFTER_DAYS * 86_400_000 ? "due" : "current";
+const STATES = [
+  { id: "current", label: "Verified" },
+  { id: "due", label: "Due for a re-check" },
+  { id: "unverified", label: "Not yet verified" },
+];
+const kinds = [...new Set(items.map((i) => i.kind))].map((k) => ({
+  id: k.toLowerCase(),
+  label: k,
+}));
+---
+
+<ListingLayout
+  title="Verification board"
+  intro={`Every tutorial, lab and catalog item, with the date I last ran its steps myself. Anything older than ${STALE_AFTER_DAYS} days is due for a re-check, because the products change under them.`}
+>
+  {items.length ? (
+    <>
+      <dl class="mb-10 grid max-w-xl grid-cols-3 gap-3" data-verify-totals>
+        {STATES.map((s) => (
+          <div class="border-rule bg-raised rounded-lg border p-4" data-state-card={s.id}>
+            <dt class="text-muted text-sm">{s.label}</dt>
+            <dd class="text-ink mt-1 text-3xl font-semibold tabular-nums" data-total={s.id}>
+              {items.filter((i) => stateOf(i.verified) === s.id).length}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <FilterChips
+        groups={[
+          { id: "state", label: "State", options: STATES },
+          { id: "kind", label: "Type", options: kinds },
+        ]}
+        target="#verify-list"
+      />
+      <ul id="verify-list" class="border-rule border-t">
+        {items.map((i) => (
+          <li
+            class="border-rule grid items-center gap-x-6 gap-y-2 border-b py-4 sm:grid-cols-[minmax(0,1fr)_13rem]"
+            data-filter-product={i.pillar}
+            data-filter-kind={i.kind.toLowerCase()}
+            data-filter-state={stateOf(i.verified)}
+            data-checked={i.verified?.toISOString()}
+          >
+            <div class="flex items-start gap-4">
+              <ProductTile pillar={i.pillar} size="sm" />
+              <div>
+                <a href={i.href} class="text-ink font-medium no-underline hover:underline">
+                  {i.title}
+                </a>
+                <p class="text-muted mt-0.5 text-sm">
+                  {i.kind}, {i.product}
+                  {i.draft && (
+                    <>
+                      {" "}
+                      <Badge tone="warn">Draft</Badge>
+                    </>
+                  )}
+                </p>
+              </div>
+            </div>
+            <p class="verify-state text-sm sm:text-right" data-state={stateOf(i.verified)}>
+              <span class="verify-dot" aria-hidden="true" />{" "}
+              {i.verified ? (
+                <>
+                  <span data-state-label>
+                    {stateOf(i.verified) === "due" ? "Due for a re-check" : "Verified"}
+                  </span>{" "}
+                  <span class="text-muted block">
+                    Last run{" "}
+                    <time datetime={i.verified.toISOString().slice(0, 10)}>
+                      {formatDate(i.verified)}
+                    </time>
+                  </span>
+                </>
+              ) : (
+                <span data-state-label>Not yet verified</span>
+              )}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </>
+  ) : (
+    <EmptyState message="Nothing to verify yet." />
+  )}
+</ListingLayout>
+
+<!-- Runs as the page is read, before the filter chips start, so they filter on today's state. -->
+<script is:inline define:vars={{ staleAfter: STALE_AFTER_DAYS }}>
+  (() => {
+    const totals = { current: 0, due: 0, unverified: 0 };
+    document.querySelectorAll("#verify-list > li").forEach((row) => {
+      const checked = row.dataset.checked;
+      const state = !checked
+        ? "unverified"
+        : (Date.now() - Date.parse(checked)) / 86400000 > staleAfter
+          ? "due"
+          : "current";
+      totals[state]++;
+      row.dataset.filterState = state;
+      const p = row.querySelector(".verify-state");
+      p.dataset.state = state;
+      if (checked)
+        p.querySelector("[data-state-label]").textContent =
+          state === "due" ? "Due for a re-check" : "Verified";
+    });
+    for (const [k, v] of Object.entries(totals)) {
+      const el = document.querySelector(`[data-total="${k}"]`);
+      if (el) el.textContent = String(v);
+    }
+  })();
+</script>
+
+<style>
+  .verify-dot {
+    display: inline-block;
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 999px;
+    margin-right: 0.15rem;
+    vertical-align: 0.05rem;
+    background: var(--muted);
+  }
+  .verify-state[data-state="current"] .verify-dot {
+    background: var(--added);
+  }
+  .verify-state[data-state="due"] .verify-dot {
+    background: var(--change);
+  }
+  .verify-state {
+    color: var(--ink);
+  }
+  [data-state-card="current"] {
+    border-top: 3px solid var(--added);
+  }
+  [data-state-card="due"] {
+    border-top: 3px solid var(--change);
+  }
+  [data-state-card="unverified"] {
+    border-top: 3px solid var(--muted);
+  }
+</style>

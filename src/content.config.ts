@@ -67,6 +67,8 @@ const updates = defineCollection({
       .extend({
         product: z.string(),
         status: z.enum(UPDATE_STATUSES),
+        // When the status takes effect. For "retiring" and "retired" this is the retirement
+        // date, which puts the update on the retirement radar and in its calendar feed.
         releaseDate: z.coerce.date().optional(),
         sourceUrl: z.url(),
         actionRequired: z.boolean().default(false),

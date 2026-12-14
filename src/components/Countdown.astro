@@ -1,0 +1,58 @@
+---
+// "in 47 days", "tomorrow", "today" or "12 days ago" for a date, worked out in the reader's
+// browser so it's right whenever the page is read. The tone gets more urgent as the date nears:
+// past and within 30 days use warn, within 90 days use change. Without JavaScript nothing shows;
+// the date itself is always written next to it.
+interface Props {
+  date: Date;
+}
+const { date } = Astro.props;
+---
+
+<span class="countdown" data-countdown={date.toISOString().slice(0, 10)}></span>
+
+<script>
+  const DAY = 86_400_000;
+  const today = new Date();
+  const todayUtc = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  document.querySelectorAll<HTMLElement>("[data-countdown]").forEach((el) => {
+    const days = Math.round((Date.parse(el.dataset.countdown!) - todayUtc) / DAY);
+    el.textContent =
+      days > 1
+        ? `in ${days} days`
+        : days === 1
+          ? "tomorrow"
+          : days === 0
+            ? "today"
+            : days === -1
+              ? "yesterday"
+              : `${-days} days ago`;
+    el.dataset.tone = days < 0 ? "past" : days <= 30 ? "soon" : days <= 90 ? "near" : "later";
+  });
+</script>
+
+<style>
+  .countdown:empty {
+    display: none;
+  }
+  .countdown {
+    display: inline-flex;
+    border-radius: 999px;
+    padding: 0.05rem 0.55rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.35rem;
+    white-space: nowrap;
+    color: var(--muted);
+    box-shadow: inset 0 0 0 1px var(--rule);
+  }
+  .countdown[data-tone="soon"] {
+    color: var(--warn);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warn) 50%, transparent);
+  }
+  .countdown[data-tone="near"] {
+    color: var(--ink);
+    background: color-mix(in srgb, var(--change) 15%, transparent);
+    box-shadow: inset 0 0 0 1px var(--change);
+  }
+</style>

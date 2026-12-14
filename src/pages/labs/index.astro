@@ -14,6 +14,9 @@ const levels = [...new Set(courses.map((c) => c.data.level))];
   title="Labs"
   intro="Hands-on courses in modules, from your first agent to production. Work through them in a test tenant. Your progress is saved in this browser."
 >
+  <p slot="header" class="mt-4 text-sm">
+    <a href="/verified/">See when each one was last verified</a>
+  </p>
   {courses.length ? (
     <div class="space-y-12">
       {levels.map((level) => {

@@ -23,6 +23,9 @@ const cap = (s: string) => s[0]!.toUpperCase() + s.slice(1);
   title="Tutorials"
   intro="Step-by-step series you can follow in your own tenant. Each part lists what you need first and when I last ran the steps."
 >
+  <p slot="header" class="mt-4 text-sm">
+    <a href="/verified/">See when each one was last verified</a>
+  </p>
   {series.length ? (
     <div class="space-y-8">
       {series.map((s) => (
