@@ -8,6 +8,16 @@ export const SITE = {
   locale: "en",
 };
 
+// Comments through giscus (stored in GitHub Discussions). They stay hidden until repoId and
+// categoryId are filled in. Get both from https://giscus.app after enabling Discussions on the
+// repo and installing the giscus app. These IDs are public, not secrets.
+export const GISCUS = {
+  repo: "santiarredondo/santiarredondo.github.io",
+  repoId: "",
+  category: "Comments",
+  categoryId: "",
+};
+
 export const NAV = [
   { href: "/articles/", label: "Articles" },
   { href: "/tutorials/", label: "Tutorials" },

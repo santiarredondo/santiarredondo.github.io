@@ -1,0 +1,77 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="Search" description="Search every article, tutorial, update and news item.">
+  <link slot="head" rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+  <header class="max-w-[60ch] pt-14 pb-6">
+    <h1 class="text-ink text-[clamp(2.2rem,5vw,3.4rem)] leading-[1.05] font-semibold tracking-[-0.03em]">
+      Search
+    </h1>
+    <p class="text-muted mt-4 text-lg">
+      Search every article, tutorial, update and news item. Narrow results by type or product.
+    </p>
+  </header>
+
+  <label for="search-input" class="text-ink mb-2 block font-medium">
+    Search the site
+  </label>
+  <div id="search" class="max-w-[72ch]">
+    <noscript>
+      <p class="text-muted">
+        Search needs JavaScript. You can browse <a href="/archive/">the archive</a> instead.
+      </p>
+    </noscript>
+  </div>
+  <p id="search-dev-note" class="text-muted mt-4 hidden max-w-[60ch] text-sm">
+    The search index is created by <code>npm run build</code>, so search doesn't work in
+    <code>npm run dev</code>. Run <code>npm run build</code> then <code>npm run preview</code> to
+    try it.
+  </p>
+</BaseLayout>
+
+<script is:inline src="/pagefind/pagefind-ui.js"></script>
+<script is:inline>
+  if (window.PagefindUI) {
+    const params = new URLSearchParams(location.search);
+    const ui = new PagefindUI({
+      element: "#search",
+      showSubResults: true,
+      showImages: false,
+      resetStyles: false,
+      autofocus: true,
+      translations: { placeholder: "Search tutorials, updates and articles" },
+    });
+    // Pagefind's input has no id, so connect it to the visible label above.
+    document.querySelector("#search input")?.setAttribute("id", "search-input");
+    if (params.get("q")) ui.triggerSearch(params.get("q"));
+  } else {
+    document.getElementById("search-dev-note")?.classList.remove("hidden");
+  }
+</script>
+
+<style is:global>
+  #search {
+    --pagefind-ui-scale: 0.9;
+    --pagefind-ui-primary: var(--link);
+    --pagefind-ui-text: var(--ink);
+    --pagefind-ui-background: var(--raised);
+    --pagefind-ui-border: var(--rule);
+    --pagefind-ui-tag: var(--paper);
+    --pagefind-ui-border-width: 1px;
+    --pagefind-ui-border-radius: 6px;
+    --pagefind-ui-font: var(--font-sans);
+  }
+  #search .pagefind-ui__result-link {
+    color: var(--ink);
+  }
+  #search .pagefind-ui__result-excerpt,
+  #search .pagefind-ui__message,
+  #search .pagefind-ui__filter-name {
+    color: var(--muted);
+  }
+  #search mark {
+    background: color-mix(in srgb, var(--change) 35%, transparent);
+    color: inherit;
+  }
+</style>

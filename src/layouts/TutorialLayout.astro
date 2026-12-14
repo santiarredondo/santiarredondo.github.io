@@ -2,10 +2,12 @@
 // Tutorial page: series sidebar, prerequisites, verified badge and previous/next links.
 import { getEntry, render, type CollectionEntry } from "astro:content";
 import BaseLayout from "./BaseLayout.astro";
+import { entryJsonLd, ogImageFor } from "@/lib/seo";
 import Badge from "@/components/Badge.astro";
 import VerifiedBadge from "@/components/VerifiedBadge.astro";
 import TableOfContents from "@/components/TableOfContents.astro";
 import EntryFooter from "@/components/EntryFooter.astro";
+import Comments from "@/components/Comments.astro";
 import { mdxComponents } from "@/components/mdx";
 import { PILLAR_NAMES } from "@/lib/taxonomy";
 import { entryUrl, formatDate, getAllEntries, getEntries, related } from "@/lib/content";
@@ -18,6 +20,7 @@ const { entry } = Astro.props;
 const { data } = entry;
 const { Content, headings } = await render(entry);
 const series = await getEntry(data.series);
+const author = await getEntry(data.author);
 const parts = (await getEntries("tutorials"))
   .filter((t) => t.data.series.id === data.series.id)
   .sort((a, b) => a.data.order - b.data.order);
@@ -33,7 +36,13 @@ const relatedEntries = related(
 const difficulty = data.difficulty[0]!.toUpperCase() + data.difficulty.slice(1);
 ---
 
-<BaseLayout title={data.title} description={data.description}>
+<BaseLayout
+  title={data.title}
+  description={data.description}
+  ogImage={ogImageFor(entry)}
+  published={data.date}
+  jsonLd={entryJsonLd(entry, author?.data.name)}
+>
   <div class="grid gap-x-14 pt-10 pb-4 lg:grid-cols-[15rem_minmax(0,1fr)]">
     <aside class="lg:border-rule mb-10 lg:mb-0 lg:border-r lg:pr-8">
       <nav aria-labelledby="series-heading" class="lg:sticky lg:top-8">
@@ -63,7 +72,16 @@ const difficulty = data.difficulty[0]!.toUpperCase() + data.difficulty.slice(1);
       </nav>
     </aside>
 
-    <article>
+    <article data-pagefind-body>
+      <span hidden data-pagefind-filter="Type">
+        {"Tutorial"}
+      </span>
+      <span hidden data-pagefind-filter="Product">
+        {PILLAR_NAMES[data.pillar]}
+      </span>
+      <span hidden data-pagefind-meta="date">
+        {formatDate(data.date, "short")}
+      </span>
       <header class="max-w-[68ch]">
         <div class="flex flex-wrap gap-1.5">
           <Badge href="/tutorials/">Tutorial</Badge>
@@ -124,7 +142,11 @@ const difficulty = data.difficulty[0]!.toUpperCase() + data.difficulty.slice(1);
         <Content components={mdxComponents} />
       </div>
 
-      <nav aria-label="Series" class="mt-14 grid max-w-[68ch] gap-4 sm:grid-cols-2">
+      <nav
+        data-pagefind-ignore
+        aria-label="Series"
+        class="mt-14 grid max-w-[68ch] gap-4 sm:grid-cols-2"
+      >
         {prev ? (
           <a
             href={entryUrl(prev)}
@@ -147,7 +169,10 @@ const difficulty = data.difficulty[0]!.toUpperCase() + data.difficulty.slice(1);
         )}
       </nav>
 
-      <EntryFooter entry={entry} relatedEntries={relatedEntries} />
+      <div data-pagefind-ignore>
+        <EntryFooter entry={entry} relatedEntries={relatedEntries} />
+      </div>
+      <Comments />
     </article>
   </div>
 </BaseLayout>

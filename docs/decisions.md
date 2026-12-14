@@ -11,5 +11,10 @@
 | 2026-12-13 | Topics are a fixed list | A typo in a topic fails the build instead of creating a stray page |
 | 2026-12-13 | Dependabot skips TypeScript major versions | `@astrojs/check` only supports TypeScript 5 and 6 |
 | 2026-12-13 | markdownlint rule MD037 off | MDX comments look like emphasis to the linter |
+| 2026-12-14 | Accessibility checked with axe through Playwright, not pa11y-ci | pa11y-ci reported contrast failures that axe in Chrome, HTML_CodeSniffer and the measured ratios all contradicted; one browser tool also serves the preview screenshots |
+| 2026-12-14 | Quality checks report but don't block merging | Lighthouse scores vary between runs; CI stays the one required check |
+| 2026-12-14 | Previews as downloadable artifacts, not a hosted preview site | No second host to run; drafts never go online |
+| 2026-12-14 | Lighthouse reports kept as artifacts, not uploaded to public storage | Reports from draft builds shouldn't be public |
+| 2026-12-14 | Light theme `added` green darkened to #277a4f | The old value was 3.7:1 on the page background, below 4.5:1 for text |
 
-Still open: custom domain, comments (giscus scope), newsletter provider, open contributions.
+Still open: custom domain, analytics provider, newsletter provider, open contributions. Comments are built for articles and tutorials and switch on once giscus is set up.

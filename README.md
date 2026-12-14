@@ -20,6 +20,8 @@ npm run dev
 | `npm run dev` | Local dev server at <http://localhost:4321> |
 | `npm run build` | Builds the site into `dist/` and creates the search index |
 | `npm run ci` | Runs every check that CI runs on pull requests |
+| `npm run a11y` | Accessibility check (axe) on a running preview, in light and dark themes |
+| `SHOW_DRAFTS=true npm run build` | Builds with drafts included, the same way pull request previews do |
 
 ## Writing a post
 
@@ -38,6 +40,25 @@ never appear on the live site. Set `draft: false` when it's ready.
   `<Figure>` without importing them.
 - Tutorials: add `lastVerified: YYYY-MM-DD` only after you've run every step yourself.
 - News: the build won't publish a news item until `myTake` has your commentary.
+
+## Checks on every pull request
+
+- **CI** (required to merge): Markdown lint, spelling, formatting, type and schema checks, build.
+- **Quality**: builds the site with drafts, then runs an accessibility check (axe, WCAG 2.2 AA,
+  both themes), Lighthouse (performance, accessibility, best practices and SEO), and an internal
+  link check. A comment on the pull request links to the built site, screenshots of changed
+  posts and the Lighthouse reports.
+- **Weekly link check**: every Monday, checks links to other sites and opens an issue if any
+  are broken.
+
+## Turning on comments
+
+Comments use [giscus](https://giscus.app) and stay hidden until set up:
+
+1. In the repo's settings, turn on **Discussions** and create a category called `Comments`.
+2. Install the [giscus app](https://github.com/apps/giscus) on this repo.
+3. On [giscus.app](https://giscus.app), enter the repo name to get its `repoId` and
+   `categoryId`, and paste them into `GISCUS` in `src/config.ts`.
 
 ## Planning
 

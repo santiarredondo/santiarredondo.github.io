@@ -9,7 +9,7 @@ const { frontmatter } = Astro.props;
 ---
 
 <BaseLayout title={frontmatter.title} description={frontmatter.description}>
-  <article class="prose-site pt-14 pb-8">
+  <article class="prose-site pt-14 pb-8" data-pagefind-body>
     <slot />
   </article>
 </BaseLayout>

@@ -6,3 +6,9 @@ dist/
 .env.*
 !.env.example
 .claude/
+.lighthouseci/
+
+# iCloud Desktop sync makes conflict copies like "file 2.ts". Never commit them.
+* 2.*
+* 2
+screenshots/

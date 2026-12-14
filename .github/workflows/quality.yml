@@ -1,0 +1,154 @@
+name: Quality
+
+# Runs on every pull request. Builds the site with drafts included, then checks accessibility,
+# Lighthouse scores and links, and saves screenshots of the posts the pull request changes.
+# The CI workflow is the required check; these report problems for you to fix.
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Build with drafts
+        run: npm run build
+        env:
+          SHOW_DRAFTS: "true"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site-preview
+          path: dist
+          retention-days: 7
+
+  accessibility:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - uses: actions/download-artifact@v8
+        with:
+          name: site-preview
+          path: dist
+      - name: Serve the site
+        run: |
+          npx astro preview --port 4321 &
+          npx --yes wait-on@8 --timeout 60000 http://localhost:4321/
+      - name: Check accessibility (axe, WCAG 2.2 AA, light and dark)
+        run: npm run a11y -- http://localhost:4321
+
+  lighthouse:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v8
+        with:
+          name: site-preview
+          path: dist
+      - name: Run Lighthouse
+        run: npx --yes @lhci/cli@0.17 autorun
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci/reports
+          retention-days: 14
+
+  links:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: site-preview
+          path: dist
+      - name: Check internal links
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --offline --no-progress
+            --root-dir ${{ github.workspace }}/dist
+            --index-files index.html
+            'dist/**/*.html'
+          fail: true
+
+  preview:
+    needs: build
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v8
+        with:
+          name: site-preview
+          path: dist
+      - name: Find changed posts
+        id: changed
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          urls=$(git diff --name-only "origin/$BASE_REF...HEAD" | node scripts/changed-urls.mjs http://localhost:4321)
+          echo "urls=$urls" >> "$GITHUB_OUTPUT"
+          echo "Changed posts: $urls"
+      # URLs come from file names in the pull request, so they're passed through environment
+      # variables rather than pasted into the shell command.
+      - name: Take screenshots
+        if: steps.changed.outputs.urls != '[]'
+        env:
+          URLS: ${{ steps.changed.outputs.urls }}
+        run: |
+          npx playwright install --with-deps chromium
+          npx astro preview --port 4321 &
+          npx --yes wait-on@8 --timeout 60000 http://localhost:4321/
+          node scripts/screenshots.mjs "$URLS" screenshots
+      - name: Save preview details for the comment workflow
+        env:
+          URLS: ${{ steps.changed.outputs.urls }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          mkdir -p preview-result
+          node -e 'require("fs").writeFileSync("preview-result/result.json", JSON.stringify({ pr: Number(process.env.PR), urls: JSON.parse(process.env.URLS) }))'
+      - uses: actions/upload-artifact@v7
+        with:
+          name: preview-result
+          path: preview-result
+      - if: steps.changed.outputs.urls != '[]'
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots
+          path: screenshots
+          retention-days: 7

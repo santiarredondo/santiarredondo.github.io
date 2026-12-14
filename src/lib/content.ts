@@ -23,8 +23,9 @@ const KIND_PATHS: Record<Kind, string> = {
   news: "news",
 };
 
-// Drafts show while you run `npm run dev`, and never in a production build.
-const showDrafts = import.meta.env.DEV;
+// Drafts show while you run `npm run dev` and in pull request preview builds
+// (SHOW_DRAFTS=true). The deploy workflow never sets it, so drafts never go live.
+const showDrafts = import.meta.env.DEV || import.meta.env.SHOW_DRAFTS === "true";
 
 export const isVisible = (entry: AnyEntry) => showDrafts || !entry.data.draft;
 
