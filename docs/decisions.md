@@ -28,5 +28,9 @@
 | 2026-12-14 | Maintenance as a monthly issue, not a dashboard | The checklist lives where the work happens, and closing it is the record |
 | 2026-12-14 | Cross-posts are summaries with a link back | Full copies compete with the original in search; Dev.to's canonical_url handles the rest |
 | 2026-12-14 | Redirects in redirects.json | GitHub Pages has no server redirects; Astro writes a refresh page with a canonical link |
+| 2026-12-14 | Dark theme by default, light on request | Matches the sites readers of this one already use; light stays one click away and is remembered |
+| 2026-12-14 | Navy base with a periwinkle accent and one colour per product | Products are told apart at a glance; green and amber stay reserved for added and changed |
+| 2026-12-14 | Cards for things to pick, rows for changelogs | Updates and news are a timeline, so they keep the diff-style rows |
+| 2026-12-14 | Covers only from a post's own `cover` image | A generated cover would only repeat the title |
 
 Still open: custom domain, analytics provider, newsletter provider, open contributions. Comments are built for articles and tutorials and switch on once giscus is set up.

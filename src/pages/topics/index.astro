@@ -1,5 +1,6 @@
 ---
 import ListingLayout from "@/layouts/ListingLayout.astro";
+import ProductTile from "@/components/ProductTile.astro";
 import { PILLARS } from "@/config";
 import { TOPICS } from "@/lib/taxonomy";
 import { getAllEntries } from "@/lib/content";
@@ -9,18 +10,21 @@ const countFor = (pillar: string) => entries.filter((e) => e.data.pillar === pil
 ---
 
 <ListingLayout title="Topics" intro="Everything on the site, sorted by the product it's about.">
-  <ul class="grid gap-x-12 sm:grid-cols-2">
+  <ul class="grid gap-5 sm:grid-cols-2">
     {PILLARS.map((p) => (
-      <li class="border-rule border-b py-6">
-        <h2 class="text-lg font-semibold">
-          <a href={`/topics/${p.id}/`} class="text-ink no-underline hover:underline">
-            {p.name}
-          </a>
-          <span class="text-muted ml-2 text-sm font-normal tabular-nums">
+      <li class="card p-6" style={`--p: var(--p-${p.id})`}>
+        <div class="flex items-center gap-3">
+          <ProductTile pillar={p.id} />
+          <h2 class="text-lg font-semibold">
+            <a href={`/topics/${p.id}/`} class="text-ink no-underline hover:underline">
+              {p.name}
+            </a>
+          </h2>
+          <span class="text-muted ml-auto text-sm tabular-nums">
             {countFor(p.id)} {countFor(p.id) === 1 ? "post" : "posts"}
           </span>
-        </h2>
-        <p class="text-muted mt-1">{p.summary}</p>
+        </div>
+        <p class="text-muted mt-3">{p.summary}</p>
         <p class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
           {Object.entries(TOPICS)
             .filter(([, t]) => t.pillar === p.id)

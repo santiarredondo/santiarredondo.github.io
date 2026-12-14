@@ -68,12 +68,11 @@ const walk = (dir) =>
   });
 
 const items = existsSync(ROOT)
-  ? readdirSync(ROOT).filter((n) => statSync(join(ROOT, n)).isDirectory())
+  ? readdirSync(ROOT).filter((n) => !/ 2$/.test(n) && statSync(join(ROOT, n)).isDirectory())
   : [];
 
 for (const id of items) {
   const dir = join(ROOT, id);
-  if (/ 2$/.test(id)) continue; // iCloud conflict copies are git-ignored
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id)) fail(dir, "folder name must be lowercase-with-dashes");
 
   const metaPath = join(dir, "metadata.json");

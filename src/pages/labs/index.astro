@@ -1,11 +1,13 @@
 ---
 import ListingLayout from "@/layouts/ListingLayout.astro";
 import EmptyState from "@/components/EmptyState.astro";
+import ProductTile from "@/components/ProductTile.astro";
 import LabProgressScript from "@/components/labs/LabProgressScript.astro";
 import { PILLAR_NAMES } from "@/lib/taxonomy";
 import { getCourses, labUrl } from "@/lib/labs";
 
 const courses = await getCourses();
+const levels = [...new Set(courses.map((c) => c.data.level))];
 ---
 
 <ListingLayout
@@ -13,47 +15,53 @@ const courses = await getCourses();
   intro="Hands-on courses in modules, from your first agent to production. Work through them in a test tenant. Your progress is saved in this browser."
 >
   {courses.length ? (
-    <ol class="border-rule border-t">
-      {courses.map((c) => (
-        <li class="border-rule grid gap-x-10 gap-y-3 border-b py-6 sm:grid-cols-[9rem_minmax(0,1fr)_12rem]">
-          <p class="text-muted text-sm">
-            Level {c.data.level}
-            <span class="text-ink block font-medium">{c.data.levelName}</span>
-          </p>
-          <div>
-            <h2 class="text-ink text-lg font-semibold">
-              <a href={`/labs/${c.id}/`} class="text-ink no-underline hover:underline">
-                {c.data.title}
-              </a>
+    <div class="space-y-12">
+      {levels.map((level) => {
+        const inLevel = courses.filter((c) => c.data.level === level);
+        return (
+          <section aria-labelledby={`level-${level}`}>
+            <h2 id={`level-${level}`} class="text-ink text-xl font-semibold tracking-tight">
+              Level {level}: {inLevel[0]!.data.levelName}
             </h2>
-            <p class="text-muted mt-1 max-w-[60ch]">{c.data.description}</p>
-            <p class="text-muted mt-2 text-sm">
-              {PILLAR_NAMES[c.data.pillar]} · {c.modules.length} modules · about {c.minutes} minutes
-            </p>
-          </div>
-          <div class="self-center">
-            <progress
-              class="lab-progress"
-              data-lab-bar={c.id}
-              data-lab-total={c.modules.length}
-              max={c.modules.length}
-              value="0"
-              aria-label={`Progress in ${c.data.title}`}
-            />
-            <p
-              class="text-muted mt-1.5 text-sm"
-              data-lab-count={c.id}
-              data-lab-total={c.modules.length}
-            >
-              {c.modules.length} modules
-            </p>
-            <a href={labUrl(c.modules[0]!)} class="mt-1 inline-block text-sm">
-              Start the course
-            </a>
-          </div>
-        </li>
-      ))}
-    </ol>
+            <ul class="mt-5 grid gap-5 md:grid-cols-2">
+              {inLevel.map((c) => (
+                <li class="card p-6" style={`--p: var(--p-${c.data.pillar})`}>
+                  <div class="flex items-center gap-3">
+                    <ProductTile pillar={c.data.pillar} size="sm" />
+                    <span class="text-muted text-sm">{PILLAR_NAMES[c.data.pillar]}</span>
+                  </div>
+                  <h3 class="text-ink mt-3.5 text-lg font-semibold tracking-tight">
+                    <a href={`/labs/${c.id}/`} class="card-link text-ink no-underline">
+                      {c.data.title}
+                    </a>
+                  </h3>
+                  <p class="text-muted mt-2 leading-relaxed">{c.data.description}</p>
+                  <div class="mt-auto pt-6">
+                    <progress
+                      class="lab-progress"
+                      data-lab-bar={c.id}
+                      data-lab-total={c.modules.length}
+                      max={c.modules.length}
+                      value="0"
+                      aria-label={`Progress in ${c.data.title}`}
+                    />
+                    <div class="text-muted mt-2 flex flex-wrap justify-between gap-x-4 gap-y-1 text-sm">
+                      <span data-lab-count={c.id} data-lab-total={c.modules.length}>
+                        {c.modules.length} modules
+                      </span>
+                      <span>About {c.minutes} min</span>
+                    </div>
+                    <a href={labUrl(c.modules[0]!)} class="btn btn-secondary mt-5 text-sm">
+                      Start module 1
+                    </a>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+    </div>
   ) : (
     <EmptyState message="No labs yet." />
   )}

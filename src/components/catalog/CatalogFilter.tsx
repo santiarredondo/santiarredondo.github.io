@@ -2,6 +2,8 @@
 // so a filtered view can be shared or bookmarked. Rendered on the server first, so the full
 // list is there without JavaScript.
 import { useEffect, useMemo, useState } from "react";
+import { PRODUCT_GLYPHS } from "../../lib/product-glyphs";
+import type { PillarId } from "../../lib/taxonomy";
 
 export interface CatalogRow {
   id: string;
@@ -158,7 +160,7 @@ export default function CatalogFilter({ items, types, products, contents }: Prop
                   type="checkbox"
                   checked={filters.contains.includes(c.id)}
                   onChange={() => toggle(c.id)}
-                  className="accent-[var(--link)]"
+                  className="size-4 accent-[var(--accent)]"
                 />
                 {c.label}
               </label>
@@ -181,26 +183,33 @@ export default function CatalogFilter({ items, types, products, contents }: Prop
           {shown.length} of {items.length} {items.length === 1 ? "item" : "items"}
         </p>
         {shown.length === 0 ? (
-          <p className="text-muted border-rule mt-3 border-t py-8">
+          <p className="text-muted border-rule mt-4 rounded-xl border border-dashed p-8">
             Nothing matches these filters.
           </p>
         ) : (
-          <ul className="border-rule mt-3 border-t">
+          <ul className="mt-4 grid gap-5 xl:grid-cols-2">
             {shown.map((i) => (
-              <li key={i.id} className="border-rule border-b py-5">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-                  <h2 className="text-ink text-lg font-semibold">
-                    <a href={`/catalog/${i.id}/`} className="text-ink no-underline hover:underline">
-                      {i.title}
-                    </a>
-                  </h2>
-                  <span className="text-muted text-sm">
+              <li
+                key={i.id}
+                className="card p-5"
+                style={{ "--p": `var(--p-${i.products[0]})` } as React.CSSProperties}
+              >
+                <div className="flex items-center gap-3">
+                  <Tile pillar={i.products[0] as PillarId} />
+                  <span className="text-muted text-sm">{i.typeLabel}</span>
+                  <span className="text-muted ml-auto text-sm">
                     Updated <time dateTime={i.updated}>{i.updatedLabel}</time>
                   </span>
                 </div>
-                <p className="text-muted mt-1 max-w-[65ch]">{i.description}</p>
-                <div className="mt-2.5 flex flex-wrap gap-1.5">
-                  <Tag>{i.typeLabel}</Tag>
+                <h2 className="text-ink mt-2.5 text-lg leading-snug font-semibold tracking-tight">
+                  <a href={`/catalog/${i.id}/`} className="card-link text-ink no-underline">
+                    {i.title}
+                  </a>
+                </h2>
+                <p className="text-muted mt-2 line-clamp-3 text-[0.95rem] leading-relaxed">
+                  {i.description}
+                </p>
+                <div className="mt-auto flex flex-wrap gap-1.5 pt-4">
                   {i.products.map((p) => (
                     <Tag key={p}>{label[p] ?? p}</Tag>
                   ))}
@@ -220,6 +229,28 @@ export default function CatalogFilter({ items, types, products, contents }: Prop
         )}
       </div>
     </div>
+  );
+}
+
+function Tile({ pillar }: { pillar: PillarId }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="product-tile grid size-7 shrink-0 place-items-center rounded-md"
+      style={{ "--p": `var(--p-${pillar})` } as React.CSSProperties}
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="size-4"
+      >
+        <path d={PRODUCT_GLYPHS[pillar]} />
+      </svg>
+    </span>
   );
 }
 

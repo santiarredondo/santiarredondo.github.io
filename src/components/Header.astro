@@ -6,9 +6,18 @@ const path = Astro.url.pathname;
 const isCurrent = (href: string) => path === href || path.startsWith(href);
 ---
 
-<header class="border-rule border-b">
+<header class="border-rule bg-paper/85 z-40 border-b backdrop-blur-md md:sticky md:top-0">
   <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-3 sm:px-8 md:flex-nowrap md:py-4">
-    <a href="/" class="text-ink text-lg font-semibold tracking-tight no-underline">
+    <a
+      href="/"
+      class="text-ink flex items-center gap-2.5 text-lg font-semibold tracking-tight no-underline"
+    >
+      <span
+        aria-hidden="true"
+        class="border-accent/60 text-accent bg-accent/10 grid size-8 place-items-center rounded-md border font-mono text-base leading-none font-semibold"
+      >
+        ±
+      </span>
       {SITE.title}
     </a>
     <div class="flex items-center md:order-last">
@@ -39,7 +48,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(href);
             <a
               href={item.href}
               aria-current={isCurrent(item.href) ? "page" : undefined}
-              class="text-muted hover:text-ink aria-[current=page]:text-ink block rounded-sm px-2 py-1 text-[0.95rem] no-underline aria-[current=page]:font-medium"
+              class="text-muted hover:text-ink aria-[current=page]:text-ink aria-[current=page]:bg-raised block rounded-md px-2.5 py-1.5 text-[0.95rem] no-underline aria-[current=page]:font-medium"
             >
               {item.label}
             </a>

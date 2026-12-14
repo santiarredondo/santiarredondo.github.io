@@ -2,8 +2,11 @@
 
 - Astro 7 static site, deployed to GitHub Pages as a user site (no `base` path).
 - Tailwind CSS 4 through `@tailwindcss/vite`. Design tokens live in `src/styles/global.css`
-  (`@theme`). Use the semantic colour names (`paper`, `ink`, `muted`, `rule`, `link`, `change`,
-  `added`, `warn`), never raw hex values in components.
+  (`@theme`). Use the semantic colour names (`paper`, `raised`, `sunken`, `ink`, `muted`, `rule`,
+  `link`, `accent`, `on-accent`, `change`, `added`, `warn`), never raw hex values in components.
+  Product colours (`--p-<pillar>`) are only for product tiles and card edges, never for meaning.
+- Dark is the default theme; light is the reader's choice. Check both after visual changes.
+- Cards (`Card.astro`) are for things readers browse and pick. Updates and news stay as rows.
 - Site name, navigation and topic pillars are in `src/config.ts`.
 - Run `npm run ci` before you open a pull request. It must pass.
 - Drafts (`draft: true`) render in `npm run dev` and in builds with `SHOW_DRAFTS=true`, never in

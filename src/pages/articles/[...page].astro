@@ -1,10 +1,12 @@
 ---
 import type { GetStaticPaths } from "astro";
 import ListingLayout from "@/layouts/ListingLayout.astro";
-import ListingRow from "@/components/ListingRow.astro";
+import Card from "@/components/Card.astro";
+import Badge from "@/components/Badge.astro";
 import Pagination from "@/components/Pagination.astro";
 import EmptyState from "@/components/EmptyState.astro";
-import { getEntries } from "@/lib/content";
+import { formatDate, getEntries, minutesToRead } from "@/lib/content";
+import { PILLAR_NAMES } from "@/lib/taxonomy";
 
 export const getStaticPaths = (async ({ paginate }) =>
   paginate(await getEntries("posts"), { pageSize: 15 })) satisfies GetStaticPaths;
@@ -17,9 +19,23 @@ const { page } = Astro.props;
   intro="Deep dives, architecture notes and opinions on building with Microsoft's cloud and AI tools."
 >
   {page.data.length ? (
-    <ul class="border-rule border-t">
+    <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {page.data.map((entry) => (
-        <ListingRow entry={entry} showKind={false} headingLevel="h2" />
+        <Card
+          href={`/articles/${entry.id}/`}
+          title={entry.data.title}
+          description={entry.data.description}
+          pillar={entry.data.pillar}
+          label={PILLAR_NAMES[entry.data.pillar]}
+          cover={entry.data.cover}
+          headingLevel="h2"
+        >
+          <time datetime={entry.data.date.toISOString()}>
+            {formatDate(entry.data.date, "short")}
+          </time>
+          <span>{minutesToRead(entry)} min read</span>
+          {entry.data.draft && <Badge tone="warn">Draft</Badge>}
+        </Card>
       ))}
     </ul>
   ) : (

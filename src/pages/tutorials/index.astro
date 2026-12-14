@@ -2,6 +2,7 @@
 import { getCollection } from "astro:content";
 import ListingLayout from "@/layouts/ListingLayout.astro";
 import Badge from "@/components/Badge.astro";
+import ProductTile from "@/components/ProductTile.astro";
 import EmptyState from "@/components/EmptyState.astro";
 import { PILLAR_NAMES } from "@/lib/taxonomy";
 import { entryUrl, getEntries } from "@/lib/content";
@@ -23,10 +24,16 @@ const cap = (s: string) => s[0]!.toUpperCase() + s.slice(1);
   intro="Step-by-step series you can follow in your own tenant. Each part lists what you need first and when I last ran the steps."
 >
   {series.length ? (
-    <div class="space-y-14">
+    <div class="space-y-8">
       {series.map((s) => (
-        <section id={s.id} aria-labelledby={`${s.id}-heading`} class="scroll-mt-8">
-          <div class="flex flex-wrap gap-1.5">
+        <section
+          id={s.id}
+          aria-labelledby={`${s.id}-heading`}
+          class="card scroll-mt-8 p-6 sm:p-8"
+          style={`--p: var(--p-${s.data.pillar})`}
+        >
+          <div class="flex flex-wrap items-center gap-2">
+            <ProductTile pillar={s.data.pillar} size="sm" />
             <Badge href={`/topics/${s.data.pillar}/`}>{PILLAR_NAMES[s.data.pillar]}</Badge>
             <Badge>{cap(s.data.difficulty)}</Badge>
           </div>
