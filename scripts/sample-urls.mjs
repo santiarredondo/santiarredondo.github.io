@@ -31,6 +31,7 @@ const patterns = [
   /^\/updates\/[^/]+\/$/,
   /^\/news\/[^/]+\/$/,
   /^\/topics\/[^/]+\/$/,
+  /^\/digest\/[^/]+\/$/,
   /^\/search\/$/,
   /^\/about\/$/,
 ];

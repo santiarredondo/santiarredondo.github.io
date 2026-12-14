@@ -41,6 +41,21 @@ never appear on the live site. Set `draft: false` when it's ready.
 - Tutorials: add `lastVerified: YYYY-MM-DD` only after you've run every step yourself.
 - News: the build won't publish a news item until `myTake` has your commentary.
 
+## Daily news drafts
+
+Every morning a workflow reads the feeds in [`scripts/news-sources.yml`](scripts/news-sources.yml)
+and opens one pull request, **News drafts to review**, with a draft for each new item. For each
+draft you want to publish: rewrite the description, add `myTake`, replace the TODO with a short
+summary in your own words, delete the comment holding the source's text, and set
+`draft: false`. Delete the drafts you don't want, then merge. Merging records every item as
+seen, so nothing comes back.
+
+- Run it yourself: `npm run news` (add `-- --dry-run` to only list what it would draft).
+- Add or remove feeds in `scripts/news-sources.yml`. Check each feed's terms first.
+- CI won't merge a post set to publish while it still has a TODO or DRAFT marker.
+- Updates and news are also collected week by week at `/digest/`, with a feed at
+  `/feeds/digest.xml` that newsletter services can turn into an email.
+
 ## Checks on every pull request
 
 - **CI** (required to merge): Markdown lint, spelling, formatting, type and schema checks, build.

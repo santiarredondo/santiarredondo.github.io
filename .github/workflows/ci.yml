@@ -23,6 +23,8 @@ jobs:
         run: npm run spell
       - name: Formatting
         run: npm run format:check
+      - name: No unfinished posts
+        run: npm run validate
       - name: Types and content schemas
         run: npm run check
       - name: Build
