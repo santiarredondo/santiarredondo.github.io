@@ -1,0 +1,132 @@
+---
+import ListingLayout from "@/layouts/ListingLayout.astro";
+import Badge from "@/components/Badge.astro";
+import Countdown from "@/components/Countdown.astro";
+import EmptyState from "@/components/EmptyState.astro";
+import FilterChips from "@/components/FilterChips.astro";
+import ProductTile from "@/components/ProductTile.astro";
+import { entryUrl, formatDate } from "@/lib/content";
+import { getRetirements, type Retirement } from "@/lib/retirements";
+import { PILLAR_NAMES, STATUS_LABELS } from "@/lib/taxonomy";
+
+// Retirements in date order, grouped by month. Ones without an announced date go last.
+const { all, dated, undated } = await getRetirements();
+const monthOf = (d: Date) =>
+  d.toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+const groups = new Map<string, Retirement[]>();
+for (const r of dated) {
+  const key = monthOf(r.data.releaseDate!);
+  groups.set(key, [...(groups.get(key) ?? []), r]);
+}
+if (undated.length) groups.set("Date not announced yet", undated);
+const sectionId = (label: string) => "r-" + label.toLowerCase().replace(/\s+/g, "-");
+
+const products = [...new Set(all.map((r) => r.data.pillar))].map((id) => ({
+  id,
+  label: PILLAR_NAMES[id],
+}));
+const filters = [
+  ...(products.length > 1 ? [{ id: "product", label: "Product", options: products }] : []),
+  ...(all.some((r) => r.data.actionRequired)
+    ? [{ id: "action", label: "Action", options: [{ id: "yes", label: "Action required" }] }]
+    : []),
+];
+---
+
+<ListingLayout
+  title="Retirement radar"
+  intro="Features being retired in Copilot Studio, Microsoft 365 Copilot, Azure and Intune, in date order, so you can plan the change before it lands."
+>
+  <p slot="header" class="mt-5 flex flex-wrap gap-3">
+    <a href="/retirements.ics" class="btn btn-secondary text-sm">
+      Subscribe in your calendar
+    </a>
+  </p>
+  {all.length ? (
+    <>
+      <p class="text-ink mb-8 max-w-[65ch] text-lg" data-retire-summary hidden />
+      {filters.length > 0 && <FilterChips groups={filters} target="#retirements" />}
+      <div id="retirements" class="space-y-12">
+        {[...groups].map(([label, items]) => (
+          <section aria-labelledby={sectionId(label)} data-filter-section>
+            <h2 id={sectionId(label)} class="text-ink text-xl font-semibold tracking-tight">
+              {label}
+            </h2>
+            <ol class="border-rule mt-4 border-t">
+              {items.map((r) => (
+                <li
+                  data-retirement
+                  data-filter-product={r.data.pillar}
+                  data-filter-action={r.data.actionRequired ? "yes" : undefined}
+                  class="border-rule grid gap-x-8 gap-y-3 border-b py-5 sm:grid-cols-[10rem_minmax(0,1fr)]"
+                >
+                  <div class="flex flex-wrap items-center gap-2 sm:block">
+                    {r.data.releaseDate ? (
+                      <>
+                        <time
+                          datetime={r.data.releaseDate.toISOString().slice(0, 10)}
+                          class="text-ink block font-semibold tabular-nums"
+                        >
+                          {formatDate(r.data.releaseDate)}
+                        </time>
+                        <span class="sm:mt-1.5 sm:block">
+                          <Countdown date={r.data.releaseDate} />
+                        </span>
+                      </>
+                    ) : (
+                      <span class="text-muted text-sm">No date yet</span>
+                    )}
+                  </div>
+                  <div class="flex gap-4">
+                    <ProductTile pillar={r.data.pillar} />
+                    <div>
+                      <p class="text-muted text-sm">{r.data.product}</p>
+                      <h3 class="mt-0.5 text-lg leading-snug font-semibold tracking-tight">
+                        <a href={entryUrl(r)} class="text-ink no-underline hover:underline">
+                          {r.data.title}
+                        </a>
+                      </h3>
+                      <p class="text-muted mt-1 max-w-[65ch]">{r.data.description}</p>
+                      <div class="mt-2.5 flex flex-wrap gap-1.5">
+                        <Badge>{STATUS_LABELS[r.data.status]}</Badge>
+                        {r.data.actionRequired && <Badge tone="warn">Action required</Badge>}
+                        {r.data.draft && <Badge tone="warn">Draft, not published</Badge>}
+                      </div>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))}
+      </div>
+    </>
+  ) : (
+    <EmptyState message="No retirements tracked yet." />
+  )}
+</ListingLayout>
+
+<script>
+  // One sentence at the top: how many retirements land in the next 90 days, and the next one.
+  const summary = document.querySelector<HTMLElement>("[data-retire-summary]");
+  if (summary) {
+    const now = new Date();
+    const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    const upcoming = [...document.querySelectorAll<HTMLTimeElement>("[data-retirement] time")]
+      .map((t) => ({
+        days: Math.round((Date.parse(t.dateTime) - today) / 86_400_000),
+        title: t.closest("li")?.querySelector("h3")?.textContent?.trim() ?? "",
+      }))
+      .filter((x) => x.days >= 0);
+    const next = upcoming[0];
+    if (next) {
+      const soon = upcoming.filter((x) => x.days <= 90).length;
+      const when =
+        next.days === 0 ? "today" : next.days === 1 ? "tomorrow" : `in ${next.days} days`;
+      summary.textContent =
+        `${soon} ${soon === 1 ? "retirement" : "retirements"} in the next 90 days. ` +
+        `The next is ${next.title}, ${when}.`;
+      summary.hidden = false;
+    }
+  }
+</script>

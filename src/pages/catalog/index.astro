@@ -37,6 +37,9 @@ const contents = Object.entries(CATALOG_CONTENTS)
   title="Catalog"
   intro="Scripts, queries, policies and agents you can download and adapt. Everything here is a starting point: read it, and run it in a test tenant before anywhere else."
 >
+  <p slot="header" class="mt-4 text-sm">
+    <a href="/verified/">See when each one was last verified</a>
+  </p>
   {items.length ? (
     <CatalogFilter
       client:load

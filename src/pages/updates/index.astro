@@ -40,8 +40,9 @@ const filters = [
   title="Updates"
   intro="What changed in Copilot Studio, Microsoft 365 Copilot, Azure and Intune: new features, previews reaching general availability, and retirements you need to plan for."
 >
-  <p slot="header" class="mt-4 text-sm">
+  <p slot="header" class="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm">
     <a href="/digest/">Read it week by week</a>
+    <a href="/retirements/">See upcoming retirements by date</a>
   </p>
   {updates.length > 0 && <FilterChips groups={filters} target="#updates-list" />}
   {updates.length ? (
