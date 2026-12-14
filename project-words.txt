@@ -4,6 +4,7 @@ Bicep
 Buttondown
 Copilot
 Cowork
+dcount
 Decap
 devblogs
 Entra
@@ -13,14 +14,17 @@ giscus
 gxcuf
 Intune
 KQL
+kusto
 lhci
 lighthouserc
 lychee
 Mailchimp
 markdownlint
 mcscatblog
+NoWelcome
 nums
 nvmrc
+oklab
 Pagefind
 releasecommunications
 resvg
@@ -29,6 +33,7 @@ santiarredondo
 Satori
 Schibsted
 Shiki
+Signin
 Starlight
 techcommunity
 Umami

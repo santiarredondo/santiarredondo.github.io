@@ -6,7 +6,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { parse as parseYaml } from "yaml";
 
-const DIRS = ["posts", "tutorials", "updates", "news"].map((d) => join("src/content", d));
+const DIRS = ["posts", "tutorials", "updates", "news", "labs"].map((d) => join("src/content", d));
 const MARKER = /\b(TODO|DRAFT)\b/;
 
 const files = (dir) =>

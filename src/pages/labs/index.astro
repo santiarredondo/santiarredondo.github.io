@@ -1,0 +1,61 @@
+---
+import ListingLayout from "@/layouts/ListingLayout.astro";
+import EmptyState from "@/components/EmptyState.astro";
+import LabProgressScript from "@/components/labs/LabProgressScript.astro";
+import { PILLAR_NAMES } from "@/lib/taxonomy";
+import { getCourses, labUrl } from "@/lib/labs";
+
+const courses = await getCourses();
+---
+
+<ListingLayout
+  title="Labs"
+  intro="Hands-on courses in modules, from your first agent to production. Work through them in a test tenant. Your progress is saved in this browser."
+>
+  {courses.length ? (
+    <ol class="border-rule border-t">
+      {courses.map((c) => (
+        <li class="border-rule grid gap-x-10 gap-y-3 border-b py-6 sm:grid-cols-[9rem_minmax(0,1fr)_12rem]">
+          <p class="text-muted text-sm">
+            Level {c.data.level}
+            <span class="text-ink block font-medium">{c.data.levelName}</span>
+          </p>
+          <div>
+            <h2 class="text-ink text-lg font-semibold">
+              <a href={`/labs/${c.id}/`} class="text-ink no-underline hover:underline">
+                {c.data.title}
+              </a>
+            </h2>
+            <p class="text-muted mt-1 max-w-[60ch]">{c.data.description}</p>
+            <p class="text-muted mt-2 text-sm">
+              {PILLAR_NAMES[c.data.pillar]} · {c.modules.length} modules · about {c.minutes} minutes
+            </p>
+          </div>
+          <div class="self-center">
+            <progress
+              class="lab-progress"
+              data-lab-bar={c.id}
+              data-lab-total={c.modules.length}
+              max={c.modules.length}
+              value="0"
+              aria-label={`Progress in ${c.data.title}`}
+            />
+            <p
+              class="text-muted mt-1.5 text-sm"
+              data-lab-count={c.id}
+              data-lab-total={c.modules.length}
+            >
+              {c.modules.length} modules
+            </p>
+            <a href={labUrl(c.modules[0]!)} class="mt-1 inline-block text-sm">
+              Start the course
+            </a>
+          </div>
+        </li>
+      ))}
+    </ol>
+  ) : (
+    <EmptyState message="No labs yet." />
+  )}
+  <LabProgressScript />
+</ListingLayout>

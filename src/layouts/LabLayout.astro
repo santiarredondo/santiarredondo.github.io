@@ -1,0 +1,183 @@
+---
+// One lab module: course header with level, module sidebar with progress, objectives,
+// prerequisites, the module itself, a "mark complete" button and previous/next links.
+import { render } from "astro:content";
+import BaseLayout from "./BaseLayout.astro";
+import Badge from "@/components/Badge.astro";
+import VerifiedBadge from "@/components/VerifiedBadge.astro";
+import TableOfContents from "@/components/TableOfContents.astro";
+import LabProgressScript from "@/components/labs/LabProgressScript.astro";
+import { mdxComponents } from "@/components/mdx";
+import { PILLAR_NAMES } from "@/lib/taxonomy";
+import { labUrl, progressKey, type Course, type Lab } from "@/lib/labs";
+
+interface Props {
+  lab: Lab;
+  course: Course;
+}
+
+const { lab, course } = Astro.props;
+const { data } = lab;
+const { Content, headings } = await render(lab);
+const index = course.modules.findIndex((m) => m.id === lab.id);
+const prev = course.modules[index - 1];
+const next = course.modules[index + 1];
+const total = course.modules.length;
+---
+
+<BaseLayout title={`${data.title} | ${course.data.title}`} description={data.description}>
+  <div class="grid gap-x-14 pt-10 pb-4 lg:grid-cols-[16rem_minmax(0,1fr)]">
+    <aside class="lg:border-rule mb-10 lg:mb-0 lg:border-r lg:pr-8">
+      <nav aria-labelledby="course-heading" class="lg:sticky lg:top-8">
+        <p class="text-muted text-sm">
+          Level {course.data.level}: {course.data.levelName}
+        </p>
+        <h2 id="course-heading" class="text-ink mt-0.5 leading-snug font-semibold">
+          <a href={`/labs/${course.id}/`} class="text-ink no-underline hover:underline">
+            {course.data.title}
+          </a>
+        </h2>
+        <progress
+          class="lab-progress mt-4"
+          data-lab-bar={course.id}
+          data-lab-total={total}
+          max={total}
+          value="0"
+          aria-label="Course progress"
+        >
+          0 of {total}
+        </progress>
+        <p class="text-muted mt-1.5 text-sm" data-lab-count={course.id} data-lab-total={total}>
+          {total} modules
+        </p>
+        <ol class="mt-4 space-y-1 text-[0.95rem]">
+          {course.modules.map((m) => (
+            <li data-lab-module={progressKey(m)}>
+              <a
+                href={labUrl(m)}
+                aria-current={m.id === lab.id ? "page" : undefined}
+                class="text-muted hover:text-ink aria-[current=page]:bg-raised aria-[current=page]:text-ink grid grid-cols-[1.5rem_1fr_1rem] rounded-sm px-2 py-1.5 no-underline aria-[current=page]:font-medium"
+              >
+                <span class="tabular-nums">{m.data.order}</span>
+                <span>{m.data.title}</span>
+                <span class="lab-tick text-added" aria-hidden="true">
+                  ✓
+                </span>
+              </a>
+            </li>
+          ))}
+        </ol>
+        <div class="mt-8 hidden lg:block">
+          <TableOfContents headings={headings} />
+        </div>
+      </nav>
+    </aside>
+
+    <article data-pagefind-body>
+      <span hidden data-pagefind-filter="Type">
+        {"Lab"}
+      </span>
+      <span hidden data-pagefind-filter="Product">
+        {PILLAR_NAMES[course.data.pillar]}
+      </span>
+      <header class="max-w-[68ch]">
+        <div class="flex flex-wrap gap-1.5">
+          <Badge href="/labs/">Lab</Badge>
+          <Badge href={`/topics/${course.data.pillar}/`}>{PILLAR_NAMES[course.data.pillar]}</Badge>
+          {data.draft && <Badge tone="warn">Draft, not published</Badge>}
+        </div>
+        <p class="text-muted mt-5 text-sm">
+          Module {data.order} of {total}
+        </p>
+        <h1 class="text-ink mt-1 text-[clamp(2rem,4.4vw,3rem)] leading-[1.08] font-semibold tracking-[-0.025em] text-balance">
+          {data.title}
+        </h1>
+        <p class="text-muted mt-4 text-lg leading-relaxed">{data.description}</p>
+        <p class="text-muted mt-5 text-sm">About {data.minutes} minutes</p>
+        <div class="mt-5">
+          <VerifiedBadge date={data.lastVerified} />
+        </div>
+      </header>
+
+      <section
+        aria-labelledby="before-heading"
+        class="bg-raised mt-8 grid max-w-[68ch] gap-6 rounded-md p-5 sm:grid-cols-2"
+      >
+        <h2 id="before-heading" class="sr-only">
+          Before you start
+        </h2>
+        {data.prerequisites.length > 0 && (
+          <div>
+            <h3 class="text-ink font-semibold">You'll need</h3>
+            <ul class="text-ink mt-2 list-disc space-y-1 pl-5 text-[0.95rem]">
+              {data.prerequisites.map((p) => (
+                <li>{p}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <div>
+          <h3 class="text-ink font-semibold">You'll learn to</h3>
+          <ul class="text-ink mt-2 list-disc space-y-1 pl-5 text-[0.95rem]">
+            {data.objectives.map((o) => (
+              <li>{o}</li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <div class="prose-site mt-10">
+        <Content components={mdxComponents} />
+      </div>
+
+      <div data-pagefind-ignore class="border-rule mt-14 max-w-[68ch] border-t pt-8">
+        <button
+          type="button"
+          data-lab-toggle={progressKey(lab)}
+          aria-pressed="false"
+          class="border-rule text-ink hover:border-ink aria-pressed:border-added aria-pressed:text-added inline-flex items-center gap-2 rounded-md border px-4 py-2.5 font-medium"
+        >
+          <span aria-hidden="true">✓</span>
+          <span data-label>Mark this module complete</span>
+        </button>
+        <p class="text-muted mt-2 text-sm">Progress is saved in this browser only.</p>
+        <p
+          hidden
+          data-lab-badge={course.id}
+          data-lab-total={total}
+          class="text-added mt-4 font-medium"
+        >
+          Course complete. You've earned the {course.data.badge} badge.
+        </p>
+      </div>
+
+      <nav
+        data-pagefind-ignore
+        aria-label="Modules"
+        class="mt-10 grid max-w-[68ch] gap-4 sm:grid-cols-2"
+      >
+        {prev ? (
+          <a
+            href={labUrl(prev)}
+            class="border-rule hover:border-ink block rounded-md border p-4 no-underline"
+          >
+            <span class="text-muted block text-sm">Previous: module {prev.data.order}</span>
+            <span class="text-ink mt-1 block font-medium">{prev.data.title}</span>
+          </a>
+        ) : (
+          <span />
+        )}
+        {next && (
+          <a
+            href={labUrl(next)}
+            class="border-rule hover:border-ink block rounded-md border p-4 text-right no-underline"
+          >
+            <span class="text-muted block text-sm">Next: module {next.data.order}</span>
+            <span class="text-ink mt-1 block font-medium">{next.data.title}</span>
+          </a>
+        )}
+      </nav>
+    </article>
+  </div>
+  <LabProgressScript />
+</BaseLayout>

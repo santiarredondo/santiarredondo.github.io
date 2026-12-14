@@ -1,0 +1,60 @@
+---
+import type { GetStaticPaths } from "astro";
+import ListingLayout from "@/layouts/ListingLayout.astro";
+import LabProgressScript from "@/components/labs/LabProgressScript.astro";
+import { getCourses, labUrl, progressKey } from "@/lib/labs";
+
+export const getStaticPaths = (async () =>
+  (await getCourses()).map((course) => ({
+    params: { course: course.id },
+    props: { course },
+  }))) satisfies GetStaticPaths;
+
+const { course } = Astro.props;
+const total = course.modules.length;
+---
+
+<ListingLayout title={course.data.title} intro={course.data.description}>
+  <div slot="header" class="mt-6 max-w-sm">
+    <p class="text-muted text-sm">
+      Level {course.data.level}: {course.data.levelName} · about {course.minutes} minutes
+    </p>
+    <progress
+      class="lab-progress mt-3"
+      data-lab-bar={course.id}
+      data-lab-total={total}
+      max={total}
+      value="0"
+      aria-label="Course progress"
+    ></progress>
+    <p class="text-muted mt-1.5 text-sm" data-lab-count={course.id} data-lab-total={total}>
+      {total} modules
+    </p>
+    <p hidden data-lab-badge={course.id} data-lab-total={total} class="text-added mt-2 font-medium">
+      Complete: {course.data.badge} badge earned.
+    </p>
+  </div>
+  <ol class="border-rule border-t">
+    {course.modules.map((m) => (
+      <li
+        data-lab-module={progressKey(m)}
+        class="border-rule grid grid-cols-[2.5rem_minmax(0,1fr)_auto] gap-x-4 border-b py-5"
+      >
+        <span class="text-muted tabular-nums">{m.data.order}</span>
+        <div>
+          <h2 class="text-ink font-semibold">
+            <a href={labUrl(m)} class="text-ink no-underline hover:underline">
+              {m.data.title}
+            </a>
+          </h2>
+          <p class="text-muted mt-1 max-w-[60ch]">{m.data.description}</p>
+          <p class="text-muted mt-1 text-sm">About {m.data.minutes} minutes</p>
+        </div>
+        <span class="lab-tick text-added text-sm font-medium">
+          <span aria-hidden="true">✓ </span>Done
+        </span>
+      </li>
+    ))}
+  </ol>
+  <LabProgressScript />
+</ListingLayout>

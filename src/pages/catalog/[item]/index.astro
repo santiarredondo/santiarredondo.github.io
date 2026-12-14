@@ -1,0 +1,138 @@
+---
+import type { GetStaticPaths } from "astro";
+import { Code } from "astro-expressive-code/components";
+import { getEntry } from "astro:content";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Badge from "@/components/Badge.astro";
+import DownloadGate from "@/components/catalog/DownloadGate.astro";
+import { SITE } from "@/config";
+import { fileUrl, getCatalog, languageFor, readItemFile } from "@/lib/catalog";
+import { formatDate } from "@/lib/content";
+import { CATALOG_CONTENTS, CATALOG_TYPES, PILLAR_NAMES } from "@/lib/taxonomy";
+
+export const getStaticPaths = (async () =>
+  (await getCatalog()).map((item) => ({
+    params: { item: item.id },
+    props: { item },
+  }))) satisfies GetStaticPaths;
+
+const { item } = Astro.props;
+const { data } = item;
+const author = await getEntry(data.author);
+const files = data.files.map((f) => ({
+  ...f,
+  name: f.path.split("/").pop()!,
+  source: readItemFile(item, f.path),
+}));
+const hasReadme = existsSync(join("catalog", item.id, "README.md"));
+const sourceUrl = `${SITE.repo}/tree/main/catalog/${item.id}`;
+---
+
+<BaseLayout title={`${data.title} | Catalog`} description={data.description}>
+  <article class="pt-10 pb-4" data-pagefind-body>
+    <span hidden data-pagefind-filter="Type">
+      {"Catalog"}
+    </span>
+    {data.products.map((p) => (
+      <span hidden data-pagefind-filter="Product">
+        {PILLAR_NAMES[p]}
+      </span>
+    ))}
+    <header class="max-w-[68ch]">
+      <div class="flex flex-wrap gap-1.5">
+        <Badge href="/catalog/">Catalog</Badge>
+        <Badge href={`/catalog/?type=${data.type}`}>{CATALOG_TYPES[data.type]}</Badge>
+        {data.products.map((p) => (
+          <Badge href={`/catalog/?product=${p}`}>{PILLAR_NAMES[p]}</Badge>
+        ))}
+        {data.draft && <Badge tone="warn">Draft, not published</Badge>}
+      </div>
+      <h1 class="text-ink mt-5 text-[clamp(2rem,4.4vw,3rem)] leading-[1.08] font-semibold tracking-[-0.025em] text-balance">
+        {data.title}
+      </h1>
+      <p class="text-muted mt-4 text-lg leading-relaxed">{data.description}</p>
+      <p class="text-muted mt-5 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+        <span>Version {data.version}</span>
+        <span>
+          Updated <time datetime={data.updated.toISOString()}>{formatDate(data.updated)}</time>
+        </span>
+        {author && (
+          <span>
+            By <a href={`/authors/${author.id}/`}>{author.data.name}</a>
+          </span>
+        )}
+        <span>License: {data.license}</span>
+      </p>
+      <p class="mt-4">
+        {data.tested ? (
+          <Badge tone="added">Tested in a test tenant on {formatDate(data.tested)}</Badge>
+        ) : (
+          <Badge tone="change">Not yet tested by the author</Badge>
+        )}
+      </p>
+    </header>
+
+    <div class="mt-8 grid max-w-[68ch] gap-6 sm:grid-cols-2">
+      {data.requirements.length > 0 && (
+        <section aria-labelledby="req-h" class="bg-raised rounded-md min-w-0 p-5 break-words">
+          <h2 id="req-h" class="text-ink font-semibold">
+            You'll need
+          </h2>
+          <ul class="text-ink mt-2 list-disc space-y-1 pl-5 text-[0.95rem]">
+            {data.requirements.map((r) => (
+              <li>{r}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {data.permissions.length > 0 && (
+        <section aria-labelledby="perm-h" class="bg-raised rounded-md min-w-0 p-5 break-words">
+          <h2 id="perm-h" class="text-ink font-semibold">
+            Permissions it uses
+          </h2>
+          <ul class="text-ink mt-2 list-disc space-y-1 pl-5 text-[0.95rem]">
+            {data.permissions.map((p) => (
+              <li>{p}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+
+    <p class="text-muted mt-6 max-w-[68ch] text-sm">
+      Contains: {data.contains.map((c) => CATALOG_CONTENTS[c]).join(", ")}.{" "}
+      {hasReadme && <a href={`${sourceUrl}/README.md`}>Read the full README on GitHub.</a>}
+    </p>
+
+    <section aria-labelledby="files-h" class="mt-12" data-pagefind-ignore>
+      <h2 id="files-h" class="text-ink text-xl font-semibold tracking-tight">
+        Files
+      </h2>
+      <p class="border-change text-ink mt-3 max-w-[68ch] rounded-r-md border-l-4 bg-[color-mix(in_oklab,var(--change)_12%,transparent)] px-4 py-3 text-[0.95rem]">
+        <strong>Test in a test tenant first.</strong> These are starting points, not supported
+        products. Read each file before you run it.
+      </p>
+      {files.map((f) => (
+        <div class="mt-8">
+          <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+            <h3 class="text-ink font-mono text-[0.95rem] font-medium">{f.path}</h3>
+            <a href={fileUrl(item, f.path)} download={f.name} data-download class="text-sm">
+              Download {f.name}
+            </a>
+          </div>
+          <p class="text-muted mt-1 text-[0.95rem]">{f.description}</p>
+          <div class="mt-3">
+            <Code code={f.source} lang={languageFor(f.path)} title={f.name} />
+          </div>
+        </div>
+      ))}
+      <p class="text-muted mt-8 text-sm">
+        <a href={sourceUrl}>View this item on GitHub</a>, or open an issue there if something
+        doesn't work.
+      </p>
+    </section>
+  </article>
+  <DownloadGate />
+</BaseLayout>
