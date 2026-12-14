@@ -13,6 +13,9 @@
 
   --color-paper: var(--paper);
   --color-raised: var(--raised);
+  --color-sunken: var(--sunken);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-rule: var(--rule);
@@ -21,38 +24,60 @@
   --color-added: var(--added);
   --color-warn: var(--warn);
 
-  --radius-sm: 3px;
-  --radius-md: 6px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
 }
 
-:root {
-  --paper: #f3f5f4;
-  --raised: #ffffff;
-  --ink: #1a2430;
-  --muted: #5a6672;
-  --rule: #d3dad8;
-  --link: #1e6b58;
-  --change: #d99a00;
-  --added: #277a4f;
-  --warn: #b4372c;
-  color-scheme: light;
-}
-
+/* Dark is the default theme. Light is kept for readers who choose it. */
+:root,
 [data-theme="dark"] {
-  --paper: #10171d;
-  --raised: #172028;
-  --ink: #e3e9e7;
-  --muted: #95a2ad;
-  --rule: #2a3640;
-  --link: #6cc9ab;
+  --paper: #0e1520;
+  --raised: #151f2d;
+  --sunken: #0a1019;
+  --ink: #e8edf5;
+  --muted: #9ba8ba;
+  --rule: #253246;
+  --link: #9aa8ff;
+  --accent: #7c8cff;
+  --on-accent: #0b1020;
   --change: #f0b62e;
   --added: #5cc48a;
   --warn: #f08a7e;
+  /* One colour per product, for icon tiles and card edges. Never used for meaning. */
+  --p-copilot-studio: #b59bff;
+  --p-m365-copilot: #6fb2ff;
+  --p-azure: #4cc6f0;
+  --p-intune: #3fd0b8;
+  --p-news: #f28cc0;
   color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --paper: #f4f6fa;
+  --raised: #ffffff;
+  --sunken: #e9edf4;
+  --ink: #172133;
+  --muted: #536074;
+  --rule: #d3dae5;
+  --link: #3a49c9;
+  --accent: #3a49c9;
+  --on-accent: #ffffff;
+  --change: #b07800;
+  --added: #277a4f;
+  --warn: #b4372c;
+  --p-copilot-studio: #6d4fd8;
+  --p-m365-copilot: #1f6fd1;
+  --p-azure: #0a7fae;
+  --p-intune: #0c8a76;
+  --p-news: #c0367f;
+  color-scheme: light;
 }
 
 @layer base {
   html {
+    /* Room for the sticky header when jumping to a heading. */
+    scroll-padding-top: 5.5rem;
     background: var(--paper);
     color: var(--ink);
     font-family: var(--font-sans);
@@ -135,5 +160,82 @@
   }
   .gutter[data-state="changed"]::before {
     background: var(--change);
+  }
+
+  /* Product tile: the product's colour, softly filled. */
+  .product-tile {
+    color: var(--p);
+    background: color-mix(in srgb, var(--p) 16%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--p) 30%, transparent);
+  }
+
+  /* Cards: one outline, no shadow. The edge picks up the product colour on hover and focus. */
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: var(--raised);
+    box-shadow: inset 0 0 0 1px var(--rule);
+  }
+  .card:hover,
+  .card:focus-within {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--p) 70%, transparent);
+  }
+  .card-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .card-link:focus-visible {
+    outline: none;
+  }
+  .card:has(.card-link:focus-visible) {
+    outline: 2px solid var(--link);
+    outline-offset: 3px;
+  }
+  /* Links and controls inside a card stay clickable above the card-wide link. */
+  .card :where(a:not(.card-link), button) {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Buttons: one filled accent for the main action, one outline for the alternative. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: var(--radius-md);
+    padding: 0.6rem 1rem;
+    font-weight: 600;
+    text-decoration: none;
+    line-height: 1.25;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .btn-primary:hover {
+    background: color-mix(in srgb, var(--accent) 85%, var(--ink));
+  }
+  .btn-secondary {
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--rule);
+  }
+  .btn-secondary:hover {
+    box-shadow: inset 0 0 0 1px var(--muted);
+  }
+
+  /* The hero's changelog: + for added, ~ for changed, like a diff of the site. */
+  .diff-marker {
+    font-family: var(--font-mono);
+    font-weight: 600;
+  }
+  [data-state="added"] > .diff-marker {
+    color: var(--added);
+  }
+  [data-state="changed"] > .diff-marker {
+    color: var(--change);
   }
 }

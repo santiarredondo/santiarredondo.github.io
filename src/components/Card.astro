@@ -1,0 +1,59 @@
+---
+// A card for things readers browse and pick: articles, tutorials, labs, catalog items.
+// Changelogs (updates, news) stay as rows. The whole card is clickable through its title link.
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+import ProductTile from "./ProductTile.astro";
+import type { PillarId } from "@/lib/taxonomy";
+
+interface Props {
+  href: string;
+  title: string;
+  description: string;
+  pillar: PillarId;
+  label: string;
+  // A real image from the post's `cover` field. Cards without one show no image.
+  cover?: ImageMetadata;
+  headingLevel?: "h2" | "h3";
+  class?: string;
+}
+
+const {
+  href,
+  title,
+  description,
+  pillar,
+  label,
+  cover,
+  headingLevel = "h3",
+  class: cls,
+} = Astro.props;
+const Heading = headingLevel;
+---
+
+<li class:list={["card", cls]} style={`--p: var(--p-${pillar})`}>
+  {cover && (
+    <Image
+      src={cover}
+      alt=""
+      widths={[400, 800]}
+      sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"
+      class="border-rule aspect-[16/9] w-full border-b object-cover"
+    />
+  )}
+  <div class="flex flex-1 flex-col p-5">
+    <div class="flex items-center gap-3">
+      <ProductTile pillar={pillar} size="sm" />
+      <span class="text-muted text-sm">{label}</span>
+    </div>
+    <Heading class="text-ink mt-3.5 text-lg leading-snug font-semibold tracking-tight text-pretty">
+      <a href={href} class="card-link text-ink no-underline">
+        {title}
+      </a>
+    </Heading>
+    <p class="text-muted mt-2 line-clamp-3 text-[0.95rem] leading-relaxed">{description}</p>
+    <div class="text-muted mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 pt-5 text-sm">
+      <slot />
+    </div>
+  </div>
+</li>

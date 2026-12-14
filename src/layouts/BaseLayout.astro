@@ -55,12 +55,8 @@ const imageUrl = new URL(ogImage, Astro.site);
     <script is:inline>
       (() => {
         const stored = localStorage.getItem("theme");
-        const theme =
-          stored === "light" || stored === "dark"
-            ? stored
-            : matchMedia("(prefers-color-scheme: dark)").matches
-              ? "dark"
-              : "light";
+        // Dark unless the reader picked light with the theme button.
+        const theme = stored === "light" ? "light" : "dark";
         document.documentElement.dataset.theme = theme;
       })();
     </script>

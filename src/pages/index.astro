@@ -1,6 +1,9 @@
 ---
+import { getCollection } from "astro:content";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import ListingRow from "@/components/ListingRow.astro";
+import Card from "@/components/Card.astro";
+import ProductTile from "@/components/ProductTile.astro";
+import LabProgressScript from "@/components/labs/LabProgressScript.astro";
 import { PILLARS, SITE } from "@/config";
 import {
   KIND_LABELS,
@@ -9,118 +12,212 @@ import {
   getAllEntries,
   getEntries,
   gutterState,
+  minutesToRead,
 } from "@/lib/content";
+import { getCourses } from "@/lib/labs";
+import { getCatalog } from "@/lib/catalog";
+import { PILLAR_NAMES } from "@/lib/taxonomy";
 
 const all = await getAllEntries();
-const latest = all.slice(0, 5);
+const latest = all.slice(0, 6);
 const featured = all.filter((e) => e.data.featured).slice(0, 3);
-const recentTutorials = (await getEntries("tutorials")).slice(0, 4);
-const countFor = (pillar: string) => all.filter((e) => e.data.pillar === pillar).length;
+const tutorials = await getEntries("tutorials");
+const series = (await getCollection("series"))
+  .map((s) => ({
+    ...s,
+    parts: tutorials
+      .filter((t) => t.data.series.id === s.id)
+      .sort((a, b) => a.data.order - b.data.order),
+  }))
+  .filter((s) => s.parts.length > 0);
+const courses = await getCourses();
+const catalog = await getCatalog();
+const countFor = (pillar: string) =>
+  all.filter((e) => e.data.pillar === pillar).length +
+  catalog.filter((i) => i.data.products.includes(pillar as never)).length;
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 ---
 
 <BaseLayout>
-  <section class="grid gap-10 pt-16 pb-14 sm:pt-24 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
+  <section class="grid items-start gap-12 pt-14 pb-16 sm:pt-20 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-16">
     <div>
-      <h1 class="text-ink max-w-[16ch] text-[clamp(2.5rem,6.2vw,4.6rem)] leading-[1.02] font-semibold tracking-[-0.035em] text-balance">
+      <h1 class="text-ink max-w-[15ch] text-[clamp(2.6rem,6vw,4.4rem)] leading-[1.02] font-semibold tracking-[-0.035em] text-balance">
         {SITE.tagline}
       </h1>
-      <p class="text-muted mt-6 max-w-[52ch] text-lg leading-relaxed">
-        Step-by-step guides and plain-language notes on what changed in Copilot Studio, Microsoft
-        365 Copilot, Azure and Intune. Every tutorial says when I last ran the steps.
+      <p class="text-muted mt-6 max-w-[50ch] text-lg leading-relaxed">
+        Tutorials, hands-on labs and plain-language notes on what changed in Copilot Studio,
+        Microsoft 365 Copilot, Azure and Intune. Every guide says when I last ran the steps.
       </p>
-      <p class="mt-8 flex flex-wrap gap-x-6 gap-y-2">
-        <a href="/tutorials/" class="font-medium">
-          Browse tutorials
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="/labs/" class="btn btn-primary">
+          Start a lab
         </a>
-        <a href="/updates/" class="font-medium">
+        <a href="/updates/" class="btn btn-secondary">
           See what changed
         </a>
-      </p>
+      </div>
+      <form action="/search/" method="get" role="search" class="mt-8 max-w-md">
+        <label for="hero-search" class="text-muted text-sm">
+          Search the site
+        </label>
+        <div class="mt-1.5 flex gap-2">
+          <input
+            id="hero-search"
+            name="q"
+            type="search"
+            placeholder="For example: knowledge sources, Autopilot"
+            class="border-rule bg-raised text-ink placeholder:text-muted/80 w-full rounded-md border px-3.5 py-2.5"
+          />
+          <button type="submit" class="btn btn-secondary">
+            Search
+          </button>
+        </div>
+      </form>
     </div>
 
-    <aside aria-labelledby="latest-heading" class="lg:pt-3">
-      <h2 id="latest-heading" class="text-ink text-base font-semibold">
-        Latest changes
-      </h2>
-      <ol class="border-rule mt-4 border-t">
+    <aside
+      aria-labelledby="latest-heading"
+      class="bg-sunken border-rule overflow-hidden rounded-xl border lg:mt-2"
+    >
+      <div class="border-rule flex items-baseline justify-between gap-4 border-b px-5 py-3.5">
+        <h2 id="latest-heading" class="text-ink font-semibold">
+          Recent changes
+        </h2>
+        <a href="/archive/" class="text-sm">
+          Everything
+        </a>
+      </div>
+      <ol>
         {latest.length ? (
           latest.map((entry) => (
-            <li class="gutter border-rule border-b py-3.5" data-state={gutterState(entry)}>
-              <a
-                href={entryUrl(entry)}
-                class="text-ink leading-snug font-medium no-underline hover:underline"
-              >
-                {entry.data.title}
-              </a>
-              <p class="text-muted mt-1 text-sm">
-                {KIND_LABELS[entry.collection]},{" "}
-                <time datetime={entry.data.date.toISOString()}>
-                  {formatDate(entry.data.date, "short")}
-                </time>
-              </p>
+            <li
+              data-state={gutterState(entry)}
+              class="border-rule grid grid-cols-[1.25rem_minmax(0,1fr)] gap-x-2 border-b px-5 py-3.5 last:border-b-0"
+            >
+              <span class="diff-marker" aria-hidden="true">
+                {gutterState(entry) === "changed" ? "~" : "+"}
+              </span>
+              <div>
+                <a
+                  href={entryUrl(entry)}
+                  class="text-ink leading-snug font-medium no-underline hover:underline"
+                >
+                  {entry.data.title}
+                </a>
+                <p class="text-muted mt-1 text-sm">
+                  {gutterState(entry) === "changed" ? "Changed" : "Added"}:{" "}
+                  {KIND_LABELS[entry.collection].toLowerCase()},{" "}
+                  <time datetime={entry.data.date.toISOString()}>
+                    {formatDate(entry.data.date, "short")}
+                  </time>
+                </p>
+              </div>
             </li>
           ))
         ) : (
-          <li class="gutter border-rule border-b py-4" data-state="added">
-            <p class="text-ink font-medium">The site is live</p>
-            <p class="text-muted mt-1 text-sm">
-              The first tutorials and update notes are being written. New posts will show up here.
-            </p>
+          <li data-state="added" class="grid grid-cols-[1.25rem_minmax(0,1fr)] gap-x-2 px-5 py-4">
+            <span class="diff-marker" aria-hidden="true">
+              +
+            </span>
+            <div>
+              <p class="text-ink font-medium">The site is live</p>
+              <p class="text-muted mt-1 text-sm">
+                The first tutorials, labs and update notes are being written. They'll show up here
+                as they're published.
+              </p>
+            </div>
           </li>
         )}
       </ol>
-      <p class="text-muted mt-4 text-sm">
-        Green marks something new. Amber marks something that changed.
-      </p>
     </aside>
   </section>
 
   {featured.length > 0 && (
-    <section aria-labelledby="featured-heading" class="border-rule border-t pt-10 pb-14">
+    <section aria-labelledby="featured-heading" class="pb-16">
       <h2 id="featured-heading" class="text-ink text-2xl font-semibold tracking-tight">
         Start here
       </h2>
-      <ul class="border-rule mt-5 border-t">
+      <ul class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {featured.map((entry) => (
-          <ListingRow entry={entry} />
+          <Card
+            href={entryUrl(entry)}
+            title={entry.data.title}
+            description={entry.data.description}
+            pillar={entry.data.pillar}
+            label={`${KIND_LABELS[entry.collection]}, ${PILLAR_NAMES[entry.data.pillar]}`}
+            cover={entry.data.cover}
+          >
+            <time datetime={entry.data.date.toISOString()}>{formatDate(entry.data.date)}</time>
+            <span>{minutesToRead(entry)} min read</span>
+          </Card>
         ))}
       </ul>
     </section>
   )}
 
-  {recentTutorials.length > 0 && (
-    <section aria-labelledby="tutorials-heading" class="border-rule border-t pt-10 pb-14">
-      <h2 id="tutorials-heading" class="text-ink text-2xl font-semibold tracking-tight">
-        Recent tutorials
-      </h2>
-      <ul class="border-rule mt-5 border-t">
-        {recentTutorials.map((entry) => (
-          <ListingRow entry={entry} showKind={false} />
+  {(series.length > 0 || courses.length > 0) && (
+    <section aria-labelledby="learn-heading" class="pb-16">
+      <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+        <h2 id="learn-heading" class="text-ink text-2xl font-semibold tracking-tight">
+          Learn by doing
+        </h2>
+        <p class="text-muted">Follow along in a test tenant.</p>
+      </div>
+      <ul class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {courses.map((c) => (
+          <Card
+            href={`/labs/${c.id}/`}
+            title={c.data.title}
+            description={c.data.description}
+            pillar={c.data.pillar}
+            label={`Lab, level ${c.data.level}`}
+          >
+            <span data-lab-count={c.id} data-lab-total={c.modules.length}>
+              {plural(c.modules.length, "module")}
+            </span>
+            <span>About {c.minutes} min</span>
+          </Card>
+        ))}
+        {series.map((s) => (
+          <Card
+            href={`/tutorials/#${s.id}`}
+            title={s.data.title}
+            description={s.data.description}
+            pillar={s.data.pillar}
+            label="Tutorial series"
+          >
+            <span>{plural(s.parts.length, "part")}</span>
+            <span>About {s.parts.reduce((n, p) => n + p.data.minutes, 0)} min</span>
+          </Card>
         ))}
       </ul>
     </section>
   )}
 
-  <section aria-labelledby="topics-heading" class="border-rule border-t pt-10">
+  <section aria-labelledby="topics-heading">
     <h2 id="topics-heading" class="text-ink text-2xl font-semibold tracking-tight">
-      What I write about
+      Browse by product
     </h2>
-    <ul class="mt-6 grid gap-x-12 sm:grid-cols-2">
+    <ul class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {PILLARS.map((pillar) => (
-        <li class="border-rule border-b py-5">
-          <h3 class="text-lg font-semibold">
-            <a href={`/topics/${pillar.id}/`} class="text-ink no-underline hover:underline">
-              {pillar.name}
-            </a>
-            {countFor(pillar.id) > 0 && (
-              <span class="text-muted ml-2 text-sm font-normal tabular-nums">
-                {countFor(pillar.id)}
-              </span>
-            )}
-          </h3>
-          <p class="text-muted mt-1 max-w-[46ch]">{pillar.summary}</p>
+        <li class="card p-5" style={`--p: var(--p-${pillar.id})`}>
+          <div class="flex items-start gap-4">
+            <ProductTile pillar={pillar.id} />
+            <div>
+              <h3 class="text-ink text-lg font-semibold">
+                <a href={`/topics/${pillar.id}/`} class="card-link text-ink no-underline">
+                  {pillar.name}
+                </a>
+              </h3>
+              <p class="text-muted mt-1 text-[0.95rem] leading-relaxed">{pillar.summary}</p>
+              <p class="text-muted mt-3 text-sm">
+                {countFor(pillar.id) ? plural(countFor(pillar.id), "item") : "Coming soon"}
+              </p>
+            </div>
+          </div>
         </li>
       ))}
     </ul>
   </section>
+  <LabProgressScript />
 </BaseLayout>

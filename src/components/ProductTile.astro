@@ -1,0 +1,34 @@
+---
+// A small square in the product's colour with a simple glyph, so products are told apart at a
+// glance. Decorative: the product's name is always written next to it.
+import type { PillarId } from "@/lib/taxonomy";
+import { PRODUCT_GLYPHS as glyphs } from "@/lib/product-glyphs";
+
+interface Props {
+  pillar: PillarId;
+  size?: "sm" | "md";
+}
+
+const { pillar, size = "md" } = Astro.props;
+---
+
+<span
+  aria-hidden="true"
+  class:list={[
+    "product-tile grid shrink-0 place-items-center rounded-md",
+    size === "sm" ? "size-7" : "size-9",
+  ]}
+  style={`--p: var(--p-${pillar})`}
+>
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.7"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    class={size === "sm" ? "size-4" : "size-5"}
+  >
+    <path d={glyphs[pillar]}></path>
+  </svg>
+</span>

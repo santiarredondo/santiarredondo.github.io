@@ -13,12 +13,12 @@ const fonts = Promise.all([
 
 // Light theme values from src/styles/global.css. Satori can't read CSS variables.
 const COLORS = {
-  paper: "#f3f5f4",
-  ink: "#1a2430",
-  muted: "#5a6672",
-  rule: "#d3dad8",
-  change: "#d99a00",
-  added: "#277a4f",
+  paper: "#0e1520",
+  ink: "#e8edf5",
+  muted: "#9ba8ba",
+  rule: "#253246",
+  change: "#f0b62e",
+  added: "#5cc48a",
 };
 
 type Node = { type: string; props: Record<string, unknown> & { children?: unknown } };
