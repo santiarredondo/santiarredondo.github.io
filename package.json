@@ -15,9 +15,11 @@
     "spell": "cspell --no-progress \"src/**/*.{md,mdx,astro}\" \"*.md\" \"docs/**/*.md\"",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "ci": "npm run lint:md && npm run spell && npm run format:check && npm run check && npm run build",
+    "ci": "npm run lint:md && npm run spell && npm run format:check && npm run validate && npm run check && npm run build",
     "new": "tsx scripts/new.ts",
-    "a11y": "node scripts/a11y.mjs"
+    "a11y": "node scripts/a11y.mjs",
+    "validate": "node scripts/validate-content.mjs",
+    "news": "node scripts/ingest-news.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.1.6",
@@ -37,6 +39,7 @@
     "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.5",
     "cspell": "^10.7.0",
+    "fast-xml-parser": "^5.12.1",
     "markdownlint-cli2": "^0.24.2",
     "pagefind": "^1.6.0",
     "playwright": "^1.66.0",
@@ -45,6 +48,7 @@
     "satori": "^0.65.0",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.16",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "yaml": "^2.9.1"
   }
 }

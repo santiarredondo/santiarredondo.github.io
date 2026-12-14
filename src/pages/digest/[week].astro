@@ -1,0 +1,56 @@
+---
+import type { GetStaticPaths } from "astro";
+import ListingLayout from "@/layouts/ListingLayout.astro";
+import ListingRow from "@/components/ListingRow.astro";
+import { getWeeks, weekLabel } from "@/lib/digest";
+
+export const getStaticPaths = (async () => {
+  const weeks = await getWeeks();
+  return weeks.map((week, i) => ({
+    params: { week: week.id },
+    props: { week, newer: weeks[i - 1], older: weeks[i + 1] },
+  }));
+}) satisfies GetStaticPaths;
+
+const { week, newer, older } = Astro.props;
+const updates = week.entries.filter((e) => e.collection === "updates");
+const news = week.entries.filter((e) => e.collection === "news");
+const actionCount = updates.filter(
+  (e) => e.collection === "updates" && e.data.actionRequired,
+).length;
+---
+
+<ListingLayout
+  title={`Week of ${weekLabel(week)}`}
+  intro={`${week.entries.length} ${week.entries.length === 1 ? "item" : "items"} this week${actionCount ? `, ${actionCount} needing action` : ""}.`}
+>
+  {updates.length > 0 && (
+    <section aria-labelledby="updates-h" class="mb-12">
+      <h2 id="updates-h" class="text-ink text-xl font-semibold tracking-tight">
+        Updates
+      </h2>
+      <ul class="border-rule mt-3 border-t">
+        {updates.map((entry) => (
+          <ListingRow entry={entry} showKind={false} />
+        ))}
+      </ul>
+    </section>
+  )}
+  {news.length > 0 && (
+    <section aria-labelledby="news-h" class="mb-12">
+      <h2 id="news-h" class="text-ink text-xl font-semibold tracking-tight">
+        News
+      </h2>
+      <ul class="border-rule mt-3 border-t">
+        {news.map((entry) => (
+          <ListingRow entry={entry} showKind={false} />
+        ))}
+      </ul>
+    </section>
+  )}
+  <nav aria-label="Other weeks" class="text-muted flex justify-between text-sm">
+    {newer ? <a href={`/digest/${newer.id}/`}>Newer week</a> : <span />}
+    <a href="/digest/">All weeks</a>
+    {older ? <a href={`/digest/${older.id}/`}>Older week</a> : <span />}
+  </nav>
+</ListingLayout>

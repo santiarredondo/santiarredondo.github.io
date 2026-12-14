@@ -16,5 +16,9 @@
 | 2026-12-14 | Previews as downloadable artifacts, not a hosted preview site | No second host to run; drafts never go online |
 | 2026-12-14 | Lighthouse reports kept as artifacts, not uploaded to public storage | Reports from draft builds shouldn't be public |
 | 2026-12-14 | Light theme `added` green darkened to #277a4f | The old value was 3.7:1 on the page background, below 4.5:1 for text |
+| 2026-12-14 | News arrives as drafts in one rolling pull request | Nothing aggregated goes live without your own summary and take |
+| 2026-12-14 | Feed summaries kept only in a TODO comment | They're for reference; CI blocks publishing anything with a TODO, so copied text can't go live by accident |
+| 2026-12-14 | News workflow starts CI on its own pull request | Pull requests opened with the workflow's token don't trigger other workflows, and CI is required to merge |
+| 2026-12-14 | No AI-drafted summaries yet (roadmap 4.5) | Needs an API key and a labelling decision; can be added later |
 
 Still open: custom domain, analytics provider, newsletter provider, open contributions. Comments are built for articles and tutorials and switch on once giscus is set up.

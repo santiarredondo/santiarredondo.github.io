@@ -1,0 +1,69 @@
+name: Draft news
+
+# Every morning, reads the feeds in scripts/news-sources.yml and opens (or updates) one pull
+# request with a draft news post for each new item. Nothing publishes by itself: drafts stay
+# unpublished until you add your take, rewrite the summary, and set draft: false.
+#
+# To skip an item, delete its draft from the pull request before merging. Merging records every
+# item as seen (data/news-seen.json), so skipped items don't come back.
+#
+# Needs the repo setting "Allow GitHub Actions to create and approve pull requests"
+# (Settings > Actions > General > Workflow permissions).
+
+on:
+  schedule:
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: news
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Read feeds and write drafts
+        run: npm run news
+      - name: Check the drafts are valid
+        run: npx astro sync
+      - name: Open or update the pull request
+        id: pr
+        uses: peter-evans/create-pull-request@v8
+        with:
+          branch: news/drafts
+          delete-branch: true
+          commit-message: Draft news from feeds
+          title: "News drafts to review"
+          labels: news
+          body: |
+            New items from the feeds in `scripts/news-sources.yml`, each as a **draft** news post.
+
+            For each one you want to publish:
+            1. Rewrite the `description` in your own words.
+            2. Add `myTake`: why it matters, and to whom.
+            3. Replace the TODO line with a short summary, and delete the comment holding the source's text.
+            4. Set `draft: false`.
+
+            Delete the drafts you don't want. Merging marks every item as seen, so they won't come back.
+            CI blocks merging if a post set to publish still has a TODO.
+      # Pull requests opened with the workflow's own token don't start other workflows, so start
+      # CI and the quality checks on the branch directly. Their results count for the pull request.
+      - name: Run checks on the pull request
+        if: steps.pr.outputs.pull-request-operation == 'created' || steps.pr.outputs.pull-request-operation == 'updated'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run ci.yml --ref news/drafts
+          gh workflow run quality.yml --ref news/drafts

@@ -1,0 +1,61 @@
+# Feeds the daily news workflow reads. Each new item that matches becomes a draft news post
+# for you to review: add your take, rewrite the summary in your own words, then publish.
+#
+#   id         Short name, used to remember which items were already seen.
+#   name       Shown on the post as the source ("Read the original: <name>").
+#   url        RSS or Atom feed. Check it opens and that its terms allow linking to it.
+#   pillar     Where drafts from this feed are filed (see src/lib/taxonomy.ts).
+#   topics     Default topics for drafts from this feed.
+#   include    Optional. Only items whose title contains one of these words (any case).
+#   maxPerRun  Optional. Most drafts from this feed in one run. Default 3.
+#
+# Verified 14 Dec 2026: every URL below returned a valid feed with items.
+
+- id: copilot-studio-blog
+  name: Microsoft Copilot Studio blog
+  url: https://www.microsoft.com/en-us/microsoft-copilot/blog/copilot-studio/feed/
+  pillar: copilot-studio
+  topics: [agents]
+
+- id: power-platform-blog
+  name: Microsoft Power Platform blog
+  url: https://www.microsoft.com/en-us/power-platform/blog/feed/
+  pillar: copilot-studio
+  topics: [agents]
+  include: [Copilot Studio, agent, agents]
+
+- id: m365-roadmap
+  name: Microsoft 365 Roadmap
+  url: https://www.microsoft.com/releasecommunications/api/v2/m365/rss
+  pillar: m365-copilot
+  topics: [copilot-chat]
+  include: [Copilot]
+  maxPerRun: 5
+
+- id: m365-blog
+  name: Microsoft 365 blog
+  url: https://www.microsoft.com/en-us/microsoft-365/blog/feed/
+  pillar: m365-copilot
+  topics: [copilot-chat]
+  include: [Copilot, agent, agents]
+
+- id: m365-dev-blog
+  name: Microsoft 365 Developer blog
+  url: https://devblogs.microsoft.com/microsoft365dev/feed/
+  pillar: m365-copilot
+  topics: [extensibility]
+  include: [Copilot, agent, agents, declarative]
+
+- id: azure-updates
+  name: Azure updates
+  url: https://www.microsoft.com/releasecommunications/api/v2/azure/rss
+  pillar: azure
+  topics: [ai-foundry]
+  include: [Foundry, AI Search, OpenAI, Entra]
+  maxPerRun: 5
+
+- id: intune-blog
+  name: Intune Customer Success blog
+  url: https://techcommunity.microsoft.com/t5/s/gxcuf89792/rss/board?board.id=IntuneCustomerSuccess
+  pillar: intune
+  topics: [compliance]

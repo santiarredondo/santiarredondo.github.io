@@ -1,0 +1,32 @@
+---
+import ListingLayout from "@/layouts/ListingLayout.astro";
+import EmptyState from "@/components/EmptyState.astro";
+import { getWeeks, weekLabel } from "@/lib/digest";
+
+const weeks = await getWeeks();
+---
+
+<ListingLayout
+  title="Weekly digest"
+  intro="Every update and news item from one week on a single page. Follow it by RSS, or point a newsletter service at the feed to get it by email."
+>
+  <p slot="header" class="mt-4 text-sm">
+    <a href="/feeds/digest.xml">Digest RSS feed</a>
+  </p>
+  {weeks.length ? (
+    <ul class="border-rule border-t">
+      {weeks.map((w) => (
+        <li class="border-rule grid gap-x-8 gap-y-1 border-b py-4 sm:grid-cols-[minmax(0,1fr)_auto]">
+          <a href={`/digest/${w.id}/`} class="text-ink font-medium no-underline hover:underline">
+            {weekLabel(w)}
+          </a>
+          <span class="text-muted text-sm">
+            {w.entries.length} {w.entries.length === 1 ? "item" : "items"}
+          </span>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <EmptyState message="No digests yet." />
+  )}
+</ListingLayout>

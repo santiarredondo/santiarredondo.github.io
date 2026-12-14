@@ -23,6 +23,9 @@ const monthId = (label: string) => label.toLowerCase().replace(/\s+/g, "-");
   title="Updates"
   intro="What changed in Copilot Studio, Microsoft 365 Copilot, Azure and Intune: new features, previews reaching general availability, and retirements you need to plan for."
 >
+  <p slot="header" class="mt-4 text-sm">
+    <a href="/digest/">Read it week by week</a>
+  </p>
   {updates.length ? (
     [...months].map(([month, items]) => (
       <section aria-labelledby={monthId(month)} class="mb-12">
