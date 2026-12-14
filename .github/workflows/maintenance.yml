@@ -1,0 +1,108 @@
+name: Monthly maintenance
+
+# On the 1st of each month: opens an issue with the month's maintenance checklist (content to
+# re-verify, open Dependabot pull requests, broken links) and a pull request with a draft
+# roundup of last month's posts. Every third month the checklist adds the quarterly review.
+
+on:
+  schedule:
+    - cron: "30 7 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  actions: write
+
+jobs:
+  maintenance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+
+      - name: Draft last month's roundup
+        id: roundup
+        run: |
+          npm run -s roundup
+          echo "month=$(date -u -d 'last month' +%Y-%m)" >> "$GITHUB_OUTPUT"
+          echo "name=$(date -u -d 'last month' '+%B %Y')" >> "$GITHUB_OUTPUT"
+      - name: Check the draft is valid
+        run: npx astro sync
+      - name: Open the roundup pull request
+        id: pr
+        uses: peter-evans/create-pull-request@v8
+        with:
+          branch: roundup/${{ steps.roundup.outputs.month }}
+          delete-branch: true
+          commit-message: Draft the ${{ steps.roundup.outputs.name }} roundup
+          title: "${{ steps.roundup.outputs.name }} roundup to review"
+          labels: roundup
+          body: |
+            A draft roundup of everything published in ${{ steps.roundup.outputs.name }}.
+            Write the intro and "What mattered most", trim the lists, and set `draft: false`.
+            CI blocks merging while it still has a TODO.
+      # Pull requests opened with the workflow's token don't start other workflows.
+      - name: Run checks on the pull request
+        if: steps.pr.outputs.pull-request-operation == 'created'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: roundup/${{ steps.roundup.outputs.month }}
+        run: |
+          gh workflow run ci.yml --ref "$BRANCH"
+          gh workflow run quality.yml --ref "$BRANCH"
+
+      - name: Open the maintenance issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MONTH: ${{ steps.roundup.outputs.name }}
+          ROUNDUP_PR: ${{ steps.pr.outputs.pull-request-url }}
+        run: |
+          {
+            echo "Monthly maintenance for $(date -u '+%B %Y'). Tick items off as you go, then close this issue."
+            echo
+            echo "## Re-verify content"
+            echo
+            npm run -s stale -- --markdown
+            echo
+            echo "## Dependencies"
+            echo
+            prs=$(gh pr list --author "app/dependabot" --json number,title --jq '.[] | "- [ ] #\(.number) \(.title)"')
+            if [ -n "$prs" ]; then
+              echo "Review and merge (CI must pass):"
+              echo
+              echo "$prs"
+            else
+              echo "No open Dependabot pull requests."
+            fi
+            echo
+            echo "## Links"
+            echo
+            issues=$(gh issue list --label broken-links --state open --json number,title --jq '.[] | "- [ ] #\(.number) \(.title)"')
+            if [ -n "$issues" ]; then echo "$issues"; else echo "The weekly link check has no open reports."; fi
+            echo
+            echo "## Publish"
+            echo
+            if [ -n "$ROUNDUP_PR" ]; then
+              echo "- [ ] Finish and merge the $MONTH roundup: $ROUNDUP_PR"
+            else
+              echo "- [ ] Finish and merge the $MONTH roundup"
+            fi
+            echo "- [ ] Cross-post a summary of the best post of the month (\`npm run crosspost -- <collection>/<id>\`)"
+            if [ $(( 10#$(date -u +%m) % 3 )) -eq 1 ]; then
+              echo
+              echo "## Quarterly review"
+              echo
+              echo "- [ ] Topics: merge or retire topics with few posts, add any that keep coming up (\`src/lib/taxonomy.ts\`)"
+              echo "- [ ] Retire or redirect content that's out of date for good (\`redirects.json\`)"
+              echo "- [ ] Review the news feeds: drop noisy ones, add missing ones (\`scripts/news-sources.yml\`)"
+              echo "- [ ] Review analytics, if set up"
+            fi
+          } > issue.md
+          gh label create maintenance --color 0e8a16 --description "Monthly maintenance checklist" --force
+          gh issue create --title "Monthly maintenance: $(date -u '+%B %Y')" --label maintenance --body-file issue.md

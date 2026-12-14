@@ -25,5 +25,8 @@
 | 2026-12-14 | Catalog files shown in full on the item page | Readers can review a script before they download it |
 | 2026-12-14 | Catalog validator rejects download-and-run patterns | Readers can't review code a script fetches at run time |
 | 2026-12-14 | Expressive Code options moved to ec.config.mjs | The `<Code>` component can't load options from astro.config.mjs |
+| 2026-12-14 | Maintenance as a monthly issue, not a dashboard | The checklist lives where the work happens, and closing it is the record |
+| 2026-12-14 | Cross-posts are summaries with a link back | Full copies compete with the original in search; Dev.to's canonical_url handles the rest |
+| 2026-12-14 | Redirects in redirects.json | GitHub Pages has no server redirects; Astro writes a refresh page with a canonical link |
 
 Still open: custom domain, analytics provider, newsletter provider, open contributions. Comments are built for articles and tutorials and switch on once giscus is set up.

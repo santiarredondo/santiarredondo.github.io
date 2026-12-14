@@ -20,7 +20,10 @@
     "a11y": "node scripts/a11y.mjs",
     "validate": "node scripts/validate-content.mjs",
     "news": "node scripts/ingest-news.mjs",
-    "validate:catalog": "node scripts/validate-catalog.mjs"
+    "validate:catalog": "node scripts/validate-catalog.mjs",
+    "stale": "node scripts/stale-content.mjs",
+    "roundup": "node scripts/roundup.mjs",
+    "crosspost": "node scripts/crosspost.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.1.6",
