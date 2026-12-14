@@ -2,7 +2,9 @@
 import ListingLayout from "@/layouts/ListingLayout.astro";
 import ListingRow from "@/components/ListingRow.astro";
 import EmptyState from "@/components/EmptyState.astro";
+import FilterChips from "@/components/FilterChips.astro";
 import { getEntries } from "@/lib/content";
+import { PILLAR_NAMES, STATUS_LABELS, UPDATE_STATUSES } from "@/lib/taxonomy";
 
 const updates = await getEntries("updates");
 // Group into months, newest first, like a changelog.
@@ -17,6 +19,21 @@ for (const u of updates) {
 }
 // Heading ids can't contain spaces: "December 2026" becomes "december-2026".
 const monthId = (label: string) => label.toLowerCase().replace(/\s+/g, "-");
+// Offer only the filter values some update actually has.
+const products = [...new Set(updates.map((u) => u.data.pillar))].map((id) => ({
+  id,
+  label: PILLAR_NAMES[id],
+}));
+const statuses = UPDATE_STATUSES.filter((st) => updates.some((u) => u.data.status === st)).map(
+  (id) => ({ id, label: STATUS_LABELS[id] }),
+);
+const filters = [
+  { id: "product", label: "Product", options: products },
+  { id: "status", label: "Status", options: statuses },
+  ...(updates.some((u) => u.data.actionRequired)
+    ? [{ id: "action", label: "Action", options: [{ id: "yes", label: "Action required" }] }]
+    : []),
+];
 ---
 
 <ListingLayout
@@ -26,19 +43,22 @@ const monthId = (label: string) => label.toLowerCase().replace(/\s+/g, "-");
   <p slot="header" class="mt-4 text-sm">
     <a href="/digest/">Read it week by week</a>
   </p>
+  {updates.length > 0 && <FilterChips groups={filters} target="#updates-list" />}
   {updates.length ? (
-    [...months].map(([month, items]) => (
-      <section aria-labelledby={monthId(month)} class="mb-12">
-        <h2 id={monthId(month)} class="text-ink text-xl font-semibold tracking-tight">
-          {month}
-        </h2>
-        <ul class="border-rule mt-3 border-t">
-          {items.map((entry) => (
-            <ListingRow entry={entry} showKind={false} />
-          ))}
-        </ul>
-      </section>
-    ))
+    <div id="updates-list">
+      {[...months].map(([month, items]) => (
+        <section aria-labelledby={monthId(month)} class="mb-12" data-filter-section>
+          <h2 id={monthId(month)} class="text-ink text-xl font-semibold tracking-tight">
+            {month}
+          </h2>
+          <ul class="border-rule mt-3 border-t">
+            {items.map((entry) => (
+              <ListingRow entry={entry} showKind={false} />
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
   ) : (
     <EmptyState message="No updates yet." />
   )}

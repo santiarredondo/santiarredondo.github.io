@@ -1,0 +1,72 @@
+---
+import ListingLayout from "@/layouts/ListingLayout.astro";
+import ListingRow from "@/components/ListingRow.astro";
+import EmptyState from "@/components/EmptyState.astro";
+import FilterChips from "@/components/FilterChips.astro";
+import { getEntries } from "@/lib/content";
+import { PILLAR_NAMES } from "@/lib/taxonomy";
+
+// One list, so filters cover every item. The first PAGE items show; "Show more" reveals the rest.
+const PAGE = 20;
+const news = await getEntries("news");
+const products = [...new Set(news.map((n) => n.data.pillar))].map((id) => ({
+  id,
+  label: PILLAR_NAMES[id],
+}));
+---
+
+<ListingLayout
+  title="News"
+  intro="Short notes on Microsoft announcements, each with a link to the source and my view on whether it matters."
+>
+  {news.length ? (
+    <>
+      {products.length > 1 && (
+        <FilterChips
+          groups={[{ id: "product", label: "Product", options: products }]}
+          target="#news-list"
+        />
+      )}
+      <ul id="news-list" class="border-rule border-t" data-page-size={PAGE}>
+        {news.map((entry) => (
+          <ListingRow entry={entry} showKind={false} headingLevel="h2" />
+        ))}
+      </ul>
+      {news.length > PAGE && (
+        <button type="button" class="btn btn-secondary mt-8" data-show-more hidden>
+          Show more news
+        </button>
+      )}
+    </>
+  ) : (
+    <EmptyState message="No news yet." />
+  )}
+</ListingLayout>
+
+<script>
+  // Show the list a page at a time. While filters are on, every match shows.
+  const list = document.querySelector<HTMLElement>("#news-list");
+  const more = document.querySelector<HTMLButtonElement>("[data-show-more]");
+  if (list && more) {
+    const size = Number(list.dataset.pageSize);
+    let limit = size;
+    let filtering = list.hasAttribute("data-filter-active");
+    const rows = () => [...list.querySelectorAll<HTMLElement>(":scope > li")];
+    const render = () => {
+      const all = rows();
+      all.forEach((row, i) => row.classList.toggle("hidden", !filtering && i >= limit));
+      more.hidden = filtering || limit >= all.length;
+    };
+    more.addEventListener("click", () => {
+      const firstNew = rows()[limit];
+      limit += size;
+      render();
+      firstNew?.querySelector("a")?.focus();
+    });
+    list.addEventListener("filter-change", (e) => {
+      filtering = (e as CustomEvent).detail.active;
+      render();
+    });
+    render();
+  }
+</script>

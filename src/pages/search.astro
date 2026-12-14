@@ -16,7 +16,7 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
   <label for="search-input" class="text-ink mb-2 block font-medium">
     Search the site
   </label>
-  <div id="search" class="max-w-[72ch]">
+  <div id="search" class="pagefind-themed max-w-[72ch]">
     <noscript>
       <p class="text-muted">
         Search needs JavaScript. You can browse <a href="/archive/">the archive</a> instead.
@@ -49,29 +49,3 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
     document.getElementById("search-dev-note")?.classList.remove("hidden");
   }
 </script>
-
-<style is:global>
-  #search {
-    --pagefind-ui-scale: 0.9;
-    --pagefind-ui-primary: var(--link);
-    --pagefind-ui-text: var(--ink);
-    --pagefind-ui-background: var(--raised);
-    --pagefind-ui-border: var(--rule);
-    --pagefind-ui-tag: var(--paper);
-    --pagefind-ui-border-width: 1px;
-    --pagefind-ui-border-radius: 6px;
-    --pagefind-ui-font: var(--font-sans);
-  }
-  #search .pagefind-ui__result-link {
-    color: var(--ink);
-  }
-  #search .pagefind-ui__result-excerpt,
-  #search .pagefind-ui__message,
-  #search .pagefind-ui__filter-name {
-    color: var(--muted);
-  }
-  #search mark {
-    background: color-mix(in srgb, var(--change) 35%, transparent);
-    color: inherit;
-  }
-</style>

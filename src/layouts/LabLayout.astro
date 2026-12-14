@@ -6,6 +6,7 @@ import BaseLayout from "./BaseLayout.astro";
 import Badge from "@/components/Badge.astro";
 import VerifiedBadge from "@/components/VerifiedBadge.astro";
 import TableOfContents from "@/components/TableOfContents.astro";
+import LearnNav from "@/components/LearnNav.astro";
 import LabProgressScript from "@/components/labs/LabProgressScript.astro";
 import { mdxComponents } from "@/components/mdx";
 import { PILLAR_NAMES } from "@/lib/taxonomy";
@@ -26,51 +27,14 @@ const total = course.modules.length;
 ---
 
 <BaseLayout title={`${data.title} | ${course.data.title}`} description={data.description}>
-  <div class="grid gap-x-14 pt-10 pb-4 lg:grid-cols-[16rem_minmax(0,1fr)]">
+  <div class="grid gap-x-14 pt-10 pb-4 lg:grid-cols-[17rem_minmax(0,1fr)]">
     <aside class="lg:border-rule mb-10 lg:mb-0 lg:border-r lg:pr-8">
-      <nav aria-labelledby="course-heading" class="lg:sticky lg:top-24">
-        <p class="text-muted text-sm">
-          Level {course.data.level}: {course.data.levelName}
-        </p>
-        <h2 id="course-heading" class="text-ink mt-0.5 leading-snug font-semibold">
-          <a href={`/labs/${course.id}/`} class="text-ink no-underline hover:underline">
-            {course.data.title}
-          </a>
-        </h2>
-        <progress
-          class="lab-progress mt-4"
-          data-lab-bar={course.id}
-          data-lab-total={total}
-          max={total}
-          value="0"
-          aria-label="Course progress"
-        >
-          0 of {total}
-        </progress>
-        <p class="text-muted mt-1.5 text-sm" data-lab-count={course.id} data-lab-total={total}>
-          {total} modules
-        </p>
-        <ol class="mt-4 space-y-1 text-[0.95rem]">
-          {course.modules.map((m) => (
-            <li data-lab-module={progressKey(m)}>
-              <a
-                href={labUrl(m)}
-                aria-current={m.id === lab.id ? "page" : undefined}
-                class="text-muted hover:text-ink aria-[current=page]:bg-raised aria-[current=page]:text-ink grid grid-cols-[1.5rem_1fr_1rem] rounded-sm px-2 py-1.5 no-underline aria-[current=page]:font-medium"
-              >
-                <span class="tabular-nums">{m.data.order}</span>
-                <span>{m.data.title}</span>
-                <span class="lab-tick text-added" aria-hidden="true">
-                  ✓
-                </span>
-              </a>
-            </li>
-          ))}
-        </ol>
-        <div class="mt-8 hidden lg:block">
+      <div class="lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto lg:pb-8">
+        <LearnNav current={`labs/${lab.id}`} />
+        <div class="border-rule mt-8 hidden border-t pt-6 lg:block">
           <TableOfContents headings={headings} />
         </div>
-      </nav>
+      </div>
     </aside>
 
     <article data-pagefind-body>
@@ -94,6 +58,19 @@ const total = course.modules.length;
         </h1>
         <p class="text-muted mt-4 text-lg leading-relaxed">{data.description}</p>
         <p class="text-muted mt-5 text-sm">About {data.minutes} minutes</p>
+        <div class="mt-5 max-w-xs">
+          <progress
+            class="lab-progress"
+            data-lab-bar={course.id}
+            data-lab-total={total}
+            max={total}
+            value="0"
+            aria-label="Course progress"
+          ></progress>
+          <p class="text-muted mt-1.5 text-sm" data-lab-count={course.id} data-lab-total={total}>
+            {total} modules
+          </p>
+        </div>
         <div class="mt-5">
           <VerifiedBadge date={data.lastVerified} />
         </div>

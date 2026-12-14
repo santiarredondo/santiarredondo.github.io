@@ -1,5 +1,6 @@
 ---
 import "@/styles/global.css";
+import SearchDialog from "@/components/SearchDialog.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
 import { SITE } from "@/config";
@@ -74,5 +75,6 @@ const imageUrl = new URL(ogImage, Astro.site);
       <slot />
     </main>
     <Footer />
+    <SearchDialog />
   </body>
 </html>

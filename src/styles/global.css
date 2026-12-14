@@ -238,4 +238,29 @@
   [data-state="changed"] > .diff-marker {
     color: var(--change);
   }
+
+  /* Pagefind search, on /search/ and in the search dialog. */
+  .pagefind-themed {
+    --pagefind-ui-scale: 0.9;
+    --pagefind-ui-primary: var(--link);
+    --pagefind-ui-text: var(--ink);
+    --pagefind-ui-background: var(--raised);
+    --pagefind-ui-border: var(--rule);
+    --pagefind-ui-tag: var(--paper);
+    --pagefind-ui-border-width: 1px;
+    --pagefind-ui-border-radius: 6px;
+    --pagefind-ui-font: var(--font-sans);
+  }
+  .pagefind-themed .pagefind-ui__result-link {
+    color: var(--ink);
+  }
+  .pagefind-themed .pagefind-ui__result-excerpt,
+  .pagefind-themed .pagefind-ui__message,
+  .pagefind-themed .pagefind-ui__filter-name {
+    color: var(--muted);
+  }
+  .pagefind-themed mark {
+    background: color-mix(in srgb, var(--change) 35%, transparent);
+    color: inherit;
+  }
 }

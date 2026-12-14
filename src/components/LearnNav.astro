@@ -1,0 +1,99 @@
+---
+// Sidebar on tutorial and lab pages: every tutorial series and lab course, grouped by product.
+// The group holding the current page starts open. Lab modules you've completed get a tick.
+// On small screens the whole list folds into one "All tutorials and labs" toggle.
+import ProductTile from "./ProductTile.astro";
+import { getLearnNav } from "@/lib/learn";
+
+interface Props {
+  current: string; // collection/id of the page being shown
+}
+
+const { current } = Astro.props;
+const products = await getLearnNav();
+---
+
+<details class="learn-nav group/learn" data-learn-nav>
+  <summary class="border-rule text-ink flex cursor-pointer list-none items-center justify-between rounded-md border px-3 py-2 font-medium lg:hidden">
+    All tutorials and labs
+    <span aria-hidden="true" class="text-muted transition-transform group-open/learn:rotate-180">
+      ▾
+    </span>
+  </summary>
+  <nav aria-label="Tutorials and labs" class="mt-4 lg:mt-0">
+    <p class="text-ink font-semibold">
+      <a href="/tutorials/" class="text-ink no-underline hover:underline">
+        Tutorials
+      </a>{" "}
+      <span class="text-muted font-normal">and</span>{" "}
+      <a href="/labs/" class="text-ink no-underline hover:underline">
+        labs
+      </a>
+    </p>
+    <ul class="mt-4 space-y-5">
+      {products.map((product) => (
+        <li>
+          <p class="text-muted flex items-center gap-2 text-sm">
+            <ProductTile pillar={product.pillar} size="sm" />
+            {product.name}
+          </p>
+          <ul class="mt-2 space-y-1">
+            {product.groups.map((group) => {
+              const open = group.items.some((i) => i.key === current);
+              return (
+                <li>
+                  <details open={open} class="group/item">
+                    <summary class="text-ink hover:bg-raised flex cursor-pointer list-none items-start gap-2 rounded-md px-2 py-1.5 text-[0.95rem] leading-snug">
+                      <span
+                        aria-hidden="true"
+                        class="text-muted mt-0.5 text-xs transition-transform group-open/item:rotate-90"
+                      >
+                        ▸
+                      </span>
+                      <span>
+                        {group.title}
+                        <span class="text-muted block text-xs">{group.kind}</span>
+                      </span>
+                    </summary>
+                    <ol class="border-rule mt-1 mb-2 ml-3.5 space-y-0.5 border-l pl-2">
+                      {group.items.map((item) => (
+                        <li data-lab-module={item.progress}>
+                          <a
+                            href={item.href}
+                            aria-current={item.key === current ? "page" : undefined}
+                            class="text-muted hover:text-ink aria-[current=page]:bg-raised aria-[current=page]:text-ink grid grid-cols-[1.25rem_minmax(0,1fr)_1rem] rounded-md px-2 py-1 text-[0.9rem] leading-snug no-underline aria-[current=page]:font-medium"
+                          >
+                            <span class="tabular-nums">{item.order}</span>
+                            <span>{item.title}</span>
+                            {item.progress && (
+                              <span class="lab-tick text-added" aria-hidden="true">
+                                ✓
+                              </span>
+                            )}
+                          </a>
+                        </li>
+                      ))}
+                    </ol>
+                  </details>
+                </li>
+              );
+            })}
+          </ul>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</details>
+
+<!-- Wide screens: the list is always shown. Runs inline, before paint, so it doesn't flash. -->
+<script is:inline>
+  (() => {
+    const wide = matchMedia("(min-width: 1024px)");
+    const sync = () =>
+      document.querySelectorAll("[data-learn-nav]").forEach((d) => {
+        if (wide.matches) d.open = true;
+      });
+    wide.addEventListener("change", sync);
+    sync();
+  })();
+</script>

@@ -23,12 +23,13 @@ const isCurrent = (href: string) => path === href || path.startsWith(href);
     <div class="flex items-center md:order-last">
       <a
         href="/search/"
-        class="text-muted hover:text-ink hover:bg-raised grid size-9 place-items-center rounded-md"
-        aria-label="Search"
+        data-search-open
+        class="text-muted hover:text-ink hover:bg-raised flex h-9 items-center gap-2 rounded-md px-2 lg:border-rule lg:bg-raised lg:mr-2 lg:min-w-[11rem] lg:border lg:px-3"
+        aria-keyshortcuts="Meta+K Control+K"
         aria-current={isCurrent("/search/") ? "page" : undefined}
       >
         <svg
-          class="size-[18px]"
+          class="size-[18px] shrink-0"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -38,6 +39,15 @@ const isCurrent = (href: string) => path === href || path.startsWith(href);
           <circle cx="11" cy="11" r="6.5"></circle>
           <path d="m16 16 4.5 4.5"></path>
         </svg>
+        <!-- The link's name. Visually hidden on small screens, where only the icon shows. -->
+        <span class="sr-only text-sm lg:not-sr-only">Search</span>
+        <kbd
+          class="border-rule text-muted ml-auto hidden rounded border px-1.5 font-sans text-xs lg:inline"
+          aria-hidden="true"
+          data-shortcut-label
+        >
+          Ctrl K
+        </kbd>
       </a>
       <ThemeToggle />
     </div>
