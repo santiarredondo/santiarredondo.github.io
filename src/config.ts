@@ -21,6 +21,8 @@ export const GISCUS = {
 export const NAV = [
   { href: "/articles/", label: "Articles" },
   { href: "/tutorials/", label: "Tutorials" },
+  { href: "/labs/", label: "Labs" },
+  { href: "/catalog/", label: "Catalog" },
   { href: "/updates/", label: "Updates" },
   { href: "/news/", label: "News" },
   { href: "/topics/", label: "Topics" },

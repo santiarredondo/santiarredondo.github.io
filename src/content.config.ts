@@ -2,7 +2,14 @@ import { defineCollection, reference } from "astro:content";
 import type { SchemaContext } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
-import { DIFFICULTIES, PILLAR_IDS, TOPIC_IDS, UPDATE_STATUSES } from "./lib/taxonomy";
+import {
+  CATALOG_CONTENT_IDS,
+  CATALOG_TYPE_IDS,
+  DIFFICULTIES,
+  PILLAR_IDS,
+  TOPIC_IDS,
+  UPDATE_STATUSES,
+} from "./lib/taxonomy";
 
 const markdown = (dir: string) =>
   glob({ pattern: "**/[^_]*.{md,mdx}", base: `./src/content/${dir}` });
@@ -104,4 +111,68 @@ const authors = defineCollection({
   }),
 });
 
-export const collections = { posts, tutorials, updates, news, series, authors };
+// Labs: hands-on courses split into modules, with progress saved in the reader's browser.
+const courses = defineCollection({
+  loader: glob({ pattern: "*.{yaml,yml}", base: "./src/content/courses" }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string().max(220),
+    pillar: z.enum(PILLAR_IDS),
+    level: z.number().int().positive(),
+    levelName: z.string(),
+    badge: z.string(),
+  }),
+});
+
+const labs = defineCollection({
+  loader: markdown("labs"),
+  schema: z.object({
+    title: z.string().min(5).max(110),
+    description: z.string().min(30).max(160),
+    course: reference("courses"),
+    order: z.number().int().positive(),
+    minutes: z.number().int().positive(),
+    objectives: z.array(z.string()).min(1),
+    prerequisites: z.array(z.string()).default([]),
+    lastVerified: z.coerce.date().optional(),
+    draft: z.boolean().default(false),
+  }),
+});
+
+// Catalog: one folder per item under catalog/, described by its metadata.json.
+const catalog = defineCollection({
+  loader: glob({
+    pattern: "*/metadata.json",
+    base: "./catalog",
+    generateId: ({ entry }) => entry.split("/")[0]!,
+  }),
+  schema: z.object({
+    title: z.string().min(5).max(90),
+    description: z.string().min(30).max(200),
+    type: z.enum(CATALOG_TYPE_IDS),
+    products: z.array(z.enum(PILLAR_IDS)).min(1),
+    contains: z.array(z.enum(CATALOG_CONTENT_IDS)).min(1),
+    author: reference("authors"),
+    version: z.string().regex(/^\d+\.\d+\.\d+$/, "Use a version like 1.0.0"),
+    updated: z.coerce.date(),
+    // The date you last ran it in a test tenant. Leave it out until you have.
+    tested: z.coerce.date().optional(),
+    requirements: z.array(z.string()).default([]),
+    permissions: z.array(z.string()).default([]),
+    files: z.array(z.object({ path: z.string(), description: z.string() })).min(1),
+    license: z.string().default("MIT"),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = {
+  posts,
+  tutorials,
+  updates,
+  news,
+  series,
+  authors,
+  courses,
+  labs,
+  catalog,
+};

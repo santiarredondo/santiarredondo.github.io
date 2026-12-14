@@ -56,3 +56,46 @@ export const STATUS_LABELS: Record<(typeof UPDATE_STATUSES)[number], string> = {
 
 // Tutorials whose steps were last run longer ago than this get an amber "re-check" badge.
 export const STALE_AFTER_DAYS = 90;
+
+// Catalog: what kind of thing an item is, and what it contains (used by the "contains" filter).
+export const CATALOG_TYPES = {
+  script: "Script",
+  policy: "Policy or profile",
+  agent: "Agent or solution",
+  query: "Query",
+  template: "Template",
+} as const;
+export const CATALOG_TYPE_IDS = Object.keys(CATALOG_TYPES) as [
+  keyof typeof CATALOG_TYPES,
+  ...(keyof typeof CATALOG_TYPES)[],
+];
+
+export const CATALOG_CONTENTS = {
+  powershell: "PowerShell",
+  "graph-api": "Microsoft Graph",
+  kql: "KQL",
+  json: "JSON configuration",
+  "mcp-server": "MCP server",
+  "custom-connector": "Custom connector",
+  "power-automate": "Power Automate flow",
+  "adaptive-card": "Adaptive Card",
+  bicep: "Bicep",
+} as const;
+export const CATALOG_CONTENT_IDS = Object.keys(CATALOG_CONTENTS) as [
+  keyof typeof CATALOG_CONTENTS,
+  ...(keyof typeof CATALOG_CONTENTS)[],
+];
+
+// File types the catalog accepts. Anything else fails CI (see scripts/validate-catalog.mjs).
+export const CATALOG_EXTENSIONS = [
+  ".ps1",
+  ".psm1",
+  ".kql",
+  ".json",
+  ".yaml",
+  ".yml",
+  ".md",
+  ".bicep",
+  ".csv",
+  ".txt",
+];

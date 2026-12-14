@@ -1,0 +1,17 @@
+---
+import type { GetStaticPaths } from "astro";
+import LabLayout from "@/layouts/LabLayout.astro";
+import { getCourses, moduleSlug } from "@/lib/labs";
+
+export const getStaticPaths = (async () =>
+  (await getCourses()).flatMap((course) =>
+    course.modules.map((lab) => ({
+      params: { course: course.id, module: moduleSlug(lab) },
+      props: { lab, course },
+    })),
+  )) satisfies GetStaticPaths;
+
+const { lab, course } = Astro.props;
+---
+
+<LabLayout lab={lab} course={course} />

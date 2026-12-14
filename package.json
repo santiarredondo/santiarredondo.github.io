@@ -15,20 +15,24 @@
     "spell": "cspell --no-progress \"src/**/*.{md,mdx,astro}\" \"*.md\" \"docs/**/*.md\"",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "ci": "npm run lint:md && npm run spell && npm run format:check && npm run validate && npm run check && npm run build",
+    "ci": "npm run lint:md && npm run spell && npm run format:check && npm run validate && npm run validate:catalog && npm run check && npm run build",
     "new": "tsx scripts/new.ts",
     "a11y": "node scripts/a11y.mjs",
     "validate": "node scripts/validate-content.mjs",
-    "news": "node scripts/ingest-news.mjs"
+    "news": "node scripts/ingest-news.mjs",
+    "validate:catalog": "node scripts/validate-catalog.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.1.6",
+    "@astrojs/react": "^7.1.10",
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.7",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@fontsource-variable/schibsted-grotesk": "^5.3.1",
     "astro": "^7.4.14",
     "astro-expressive-code": "^0.44.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "reading-time": "^1.5.0"
   },
   "devDependencies": {
@@ -38,6 +42,8 @@
     "@resvg/resvg-js": "^2.6.2",
     "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "cspell": "^10.7.0",
     "fast-xml-parser": "^5.12.1",
     "markdownlint-cli2": "^0.24.2",

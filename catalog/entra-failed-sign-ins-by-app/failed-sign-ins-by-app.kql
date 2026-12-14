@@ -1,0 +1,8 @@
+// Failed Entra ID sign-ins in the last 7 days, by app and error, most frequent first.
+// ResultType "0" is a successful sign-in; everything else is a failure or an interrupt.
+SigninLogs
+| where TimeGenerated > ago(7d)
+| where ResultType != "0"
+| summarize Failures = count(), Users = dcount(UserPrincipalName)
+    by AppDisplayName, ResultType, ResultDescription
+| order by Failures desc

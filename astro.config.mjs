@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from "astro/config";
 import mdx from "@astrojs/mdx";
+import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 import expressiveCode from "astro-expressive-code";
 import tailwindcss from "@tailwindcss/vite";
@@ -10,22 +11,11 @@ export default defineConfig({
   site: "https://santiarredondo.github.io",
   trailingSlash: "ignore",
   integrations: [
-    // Must come before mdx so code blocks in .mdx are handled too.
-    expressiveCode({
-      themes: ["github-light", "github-dark"],
-      themeCssSelector: (theme) =>
-        theme.type === "dark" ? "[data-theme='dark']" : "[data-theme='light']",
-      useDarkModeMediaQuery: false,
-      styleOverrides: {
-        codeFontFamily: "'JetBrains Mono Variable', ui-monospace, monospace",
-        borderRadius: "4px",
-        frames: {
-          editorActiveTabIndicatorTopColor: "var(--change)",
-          terminalTitlebarDotsOpacity: "0.35",
-        },
-      },
-    }),
+    // Must come before mdx so code blocks in .mdx are handled too. Options are in ec.config.mjs.
+    expressiveCode(),
     mdx(),
+    // React only for interactive islands, such as the catalog filters.
+    react(),
     sitemap(),
   ],
   vite: {

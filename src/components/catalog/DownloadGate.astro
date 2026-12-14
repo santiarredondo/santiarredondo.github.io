@@ -1,0 +1,79 @@
+---
+// Shown before every catalog download. Any link with data-download opens this dialog; the file
+// downloads only after the reader confirms they'll test it in a test tenant first.
+// Without JavaScript the links download directly, and the warning above them still shows.
+---
+
+<dialog
+  id="download-gate"
+  aria-labelledby="gate-title"
+  class="bg-paper text-ink border-rule m-auto w-[min(32rem,calc(100%-2rem))] rounded-lg border p-0 backdrop:bg-black/50"
+>
+  <form method="dialog" class="p-6">
+    <h2 id="gate-title" class="text-xl font-semibold tracking-tight">
+      Test it in a test tenant first
+    </h2>
+    <p class="text-muted mt-3 leading-relaxed">
+      You're downloading <span class="text-ink font-medium" data-gate-file></span>. It's a starting
+      point, not a supported product. Read it before you run it, and run it in a test or lab tenant
+      before you use it with real users or devices.
+    </p>
+    <label class="mt-5 flex items-start gap-3">
+      <input type="checkbox" data-gate-confirm class="mt-1 size-4 accent-[var(--link)]" />
+      <span>I'll read it and test it in a test tenant before I use it anywhere else.</span>
+    </label>
+    <div class="mt-6 flex flex-wrap justify-end gap-3">
+      <button
+        value="cancel"
+        class="border-rule text-ink hover:border-ink rounded-md border px-4 py-2 font-medium"
+      >
+        Cancel
+      </button>
+      <button
+        type="button"
+        data-gate-download
+        disabled
+        class="bg-link text-paper rounded-md px-4 py-2 font-medium disabled:cursor-not-allowed disabled:opacity-45"
+      >
+        Download
+      </button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>("#download-gate")!;
+  const confirm = dialog.querySelector<HTMLInputElement>("[data-gate-confirm]")!;
+  const download = dialog.querySelector<HTMLButtonElement>("[data-gate-download]")!;
+  const fileName = dialog.querySelector<HTMLElement>("[data-gate-file]")!;
+
+  let pending: HTMLAnchorElement | null = null;
+  const sync = () => {
+    download.disabled = !confirm.checked;
+  };
+  confirm.addEventListener("change", sync);
+
+  document.querySelectorAll<HTMLAnchorElement>("a[data-download]").forEach((link) => {
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      confirm.checked = false;
+      sync();
+      fileName.textContent = link.getAttribute("download") || link.textContent || "this file";
+      pending = link;
+      dialog.showModal();
+      confirm.focus();
+    });
+  });
+  // Start the download with a temporary link, so the gate's own button isn't a link without a
+  // destination (which search engines and Lighthouse treat as broken).
+  download.addEventListener("click", () => {
+    if (!pending || !confirm.checked) return;
+    const a = document.createElement("a");
+    a.href = pending.href;
+    a.download = pending.getAttribute("download") ?? "";
+    document.body.append(a);
+    a.click();
+    a.remove();
+    dialog.close();
+  });
+</script>

@@ -25,6 +25,8 @@ jobs:
         run: npm run format:check
       - name: No unfinished posts
         run: npm run validate
+      - name: Catalog items are safe to publish
+        run: npm run validate:catalog
       - name: Types and content schemas
         run: npm run check
       - name: Build

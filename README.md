@@ -56,6 +56,21 @@ seen, so nothing comes back.
 - Updates and news are also collected week by week at `/digest/`, with a feed at
   `/feeds/digest.xml` that newsletter services can turn into an email.
 
+## Labs
+
+A lab is a course split into modules. Add a course as `src/content/courses/<id>.yaml` (title,
+level, badge) and its modules as `src/content/labs/<course-id>/<nn>-<name>.mdx` with `course`,
+`order`, `minutes` and `objectives` in the front matter. Readers mark modules complete and tick
+`<Checklist>` items; both are saved in their browser only, never sent anywhere.
+
+## Catalog
+
+Downloadable scripts, queries, policies and agents live in [`catalog/`](catalog/README.md), one
+folder per item with a `metadata.json`. `npm run validate:catalog` checks file types, sizes,
+unlisted files, secrets and tenant details, and scripts that download and run code. It runs in
+CI. Every download on the site opens a "test it in a test tenant first" dialog. Set `tested` in
+`metadata.json` only after you've run the item yourself.
+
 ## Checks on every pull request
 
 - **CI** (required to merge): Markdown lint, spelling, formatting, type and schema checks, build.

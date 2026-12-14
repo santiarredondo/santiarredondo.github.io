@@ -1,0 +1,19 @@
+{
+  "title": "Entra failed sign-ins by app",
+  "description": "A KQL query for Log Analytics that counts failed Entra ID sign-ins over the last seven days, grouped by app and error, most frequent first.",
+  "type": "query",
+  "products": ["azure"],
+  "contains": ["kql"],
+  "author": "santi",
+  "version": "0.1.0",
+  "updated": "2026-12-14",
+  "requirements": ["Entra ID sign-in logs sent to a Log Analytics workspace (diagnostic settings)"],
+  "permissions": ["Log Analytics Reader on the workspace"],
+  "files": [
+    {
+      "path": "failed-sign-ins-by-app.kql",
+      "description": "Paste it into Logs in your Log Analytics workspace."
+    }
+  ],
+  "draft": true
+}

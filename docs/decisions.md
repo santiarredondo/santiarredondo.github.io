@@ -20,5 +20,10 @@
 | 2026-12-14 | Feed summaries kept only in a TODO comment | They're for reference; CI blocks publishing anything with a TODO, so copied text can't go live by accident |
 | 2026-12-14 | News workflow starts CI on its own pull request | Pull requests opened with the workflow's token don't trigger other workflows, and CI is required to merge |
 | 2026-12-14 | No AI-drafted summaries yet (roadmap 4.5) | Needs an API key and a labelling decision; can be added later |
+| 2026-12-14 | Lab progress in localStorage only | No accounts or backend; nothing about readers leaves their browser |
+| 2026-12-14 | React only for the catalog filter island | The one place with enough client state to justify it; everything else stays plain Astro |
+| 2026-12-14 | Catalog files shown in full on the item page | Readers can review a script before they download it |
+| 2026-12-14 | Catalog validator rejects download-and-run patterns | Readers can't review code a script fetches at run time |
+| 2026-12-14 | Expressive Code options moved to ec.config.mjs | The `<Code>` component can't load options from astro.config.mjs |
 
 Still open: custom domain, analytics provider, newsletter provider, open contributions. Comments are built for articles and tutorials and switch on once giscus is set up.

@@ -1,0 +1,22 @@
+{
+  "title": "Intune stale devices report",
+  "description": "Lists Intune managed devices that haven't checked in for a set number of days and exports them to CSV. Read-only: it changes nothing.",
+  "type": "script",
+  "products": ["intune"],
+  "contains": ["powershell", "graph-api"],
+  "author": "santi",
+  "version": "0.1.0",
+  "updated": "2026-12-14",
+  "requirements": [
+    "PowerShell 7.4 or later",
+    "Microsoft.Graph.DeviceManagement module (Install-Module Microsoft.Graph.DeviceManagement)"
+  ],
+  "permissions": ["DeviceManagementManagedDevices.Read.All (delegated)"],
+  "files": [
+    {
+      "path": "Get-StaleDevices.ps1",
+      "description": "The script. Run it with -Days to set how old a last check-in has to be."
+    }
+  ],
+  "draft": true
+}

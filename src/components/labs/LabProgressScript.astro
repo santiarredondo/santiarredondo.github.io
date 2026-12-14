@@ -1,0 +1,87 @@
+---
+// Browser code for lab progress. Progress is kept only in this browser (localStorage) and is
+// never sent anywhere. Elements opt in with data attributes:
+//   data-lab-module="course/module"          gets data-done="true" once that module is complete
+//   data-lab-count="course" data-lab-total   text becomes "2 of 5 modules complete"
+//   data-lab-bar="course" data-lab-total     a <progress> element whose value is set
+//   data-lab-badge="course" data-lab-total   shown only once every module is complete
+//   data-lab-toggle="course/module"          button that marks the module complete or not
+---
+
+<script>
+  const KEY = "lab-progress";
+  const read = (): Record<string, true> => {
+    try {
+      return JSON.parse(localStorage.getItem(KEY) ?? "{}");
+    } catch {
+      return {};
+    }
+  };
+
+  function render() {
+    const progress = read();
+    const doneIn = (course: string) =>
+      Object.keys(progress).filter((k) => k.startsWith(`${course}/`)).length;
+
+    document.querySelectorAll<HTMLElement>("[data-lab-module]").forEach((el) => {
+      el.dataset.done = String(Boolean(progress[el.dataset.labModule!]));
+    });
+    document.querySelectorAll<HTMLElement>("[data-lab-count]").forEach((el) => {
+      const total = Number(el.dataset.labTotal);
+      el.textContent = `${Math.min(doneIn(el.dataset.labCount!), total)} of ${total} modules complete`;
+    });
+    document.querySelectorAll<HTMLProgressElement>("[data-lab-bar]").forEach((el) => {
+      el.value = Math.min(doneIn(el.dataset.labBar!), Number(el.dataset.labTotal));
+    });
+    document.querySelectorAll<HTMLElement>("[data-lab-badge]").forEach((el) => {
+      el.hidden = doneIn(el.dataset.labBadge!) < Number(el.dataset.labTotal);
+    });
+    document.querySelectorAll<HTMLButtonElement>("[data-lab-toggle]").forEach((btn) => {
+      const done = Boolean(progress[btn.dataset.labToggle!]);
+      btn.setAttribute("aria-pressed", String(done));
+      btn.querySelector("[data-label]")!.textContent = done
+        ? "Module complete"
+        : "Mark this module complete";
+    });
+  }
+
+  document.querySelectorAll<HTMLButtonElement>("[data-lab-toggle]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const progress = read();
+      const key = btn.dataset.labToggle!;
+      if (progress[key]) delete progress[key];
+      else progress[key] = true;
+      localStorage.setItem(KEY, JSON.stringify(progress));
+      render();
+    });
+  });
+
+  render();
+</script>
+
+<style is:global>
+  [data-lab-module] .lab-tick {
+    visibility: hidden;
+  }
+  [data-lab-module][data-done="true"] .lab-tick {
+    visibility: visible;
+  }
+  progress.lab-progress {
+    appearance: none;
+    width: 100%;
+    height: 0.4rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--rule);
+    overflow: hidden;
+  }
+  progress.lab-progress::-webkit-progress-bar {
+    background: var(--rule);
+  }
+  progress.lab-progress::-webkit-progress-value {
+    background: var(--added);
+  }
+  progress.lab-progress::-moz-progress-bar {
+    background: var(--added);
+  }
+</style>

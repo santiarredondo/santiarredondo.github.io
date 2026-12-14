@@ -1,0 +1,51 @@
+---
+import ListingLayout from "@/layouts/ListingLayout.astro";
+import EmptyState from "@/components/EmptyState.astro";
+import CatalogFilter, { type CatalogRow } from "@/components/catalog/CatalogFilter";
+import { getCatalog } from "@/lib/catalog";
+import { formatDate } from "@/lib/content";
+import { CATALOG_CONTENTS, CATALOG_TYPES, PILLAR_NAMES } from "@/lib/taxonomy";
+
+const catalog = await getCatalog();
+const items: CatalogRow[] = catalog.map((i) => ({
+  id: i.id,
+  title: i.data.title,
+  description: i.data.description,
+  type: i.data.type,
+  typeLabel: CATALOG_TYPES[i.data.type],
+  products: i.data.products,
+  contains: i.data.contains,
+  updated: i.data.updated.toISOString(),
+  updatedLabel: formatDate(i.data.updated, "short"),
+  tested: Boolean(i.data.tested),
+  draft: i.data.draft,
+}));
+// Only offer filter values that at least one item has.
+const used = (key: "products" | "contains") => new Set(items.flatMap((i) => i[key]));
+const types = Object.entries(CATALOG_TYPES)
+  .filter(([id]) => items.some((i) => i.type === id))
+  .map(([id, label]) => ({ id, label }));
+const products = Object.entries(PILLAR_NAMES)
+  .filter(([id]) => used("products").has(id))
+  .map(([id, label]) => ({ id, label }));
+const contents = Object.entries(CATALOG_CONTENTS)
+  .filter(([id]) => used("contains").has(id))
+  .map(([id, label]) => ({ id, label }));
+---
+
+<ListingLayout
+  title="Catalog"
+  intro="Scripts, queries, policies and agents you can download and adapt. Everything here is a starting point: read it, and run it in a test tenant before anywhere else."
+>
+  {items.length ? (
+    <CatalogFilter
+      client:load
+      items={items}
+      types={types}
+      products={products}
+      contents={contents}
+    />
+  ) : (
+    <EmptyState message="Nothing in the catalog yet." />
+  )}
+</ListingLayout>
