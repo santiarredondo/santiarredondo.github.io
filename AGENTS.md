@@ -7,6 +7,8 @@
   Product colours (`--p-<pillar>`) are only for product tiles and card edges, never for meaning.
 - Dark is the default theme; light is the reader's choice. Check both after visual changes.
 - Cards (`Card.astro`) are for things readers browse and pick. Updates and news stay as rows.
+  A post's own `cover` image is its card image; without one, `CoverArt.astro` draws a diagram
+  from its data. Never put the title in a cover.
 - Site name, navigation and topic pillars are in `src/config.ts`.
 - Lab rank names are `RANKS` in `src/config.ts`. The About page photo is
   `src/assets/about/portrait.jpg` (or .png, .webp); without it, initials show.

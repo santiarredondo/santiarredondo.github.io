@@ -16,7 +16,8 @@ import {
 } from "@/lib/content";
 import { getCourses } from "@/lib/labs";
 import { getCatalog } from "@/lib/catalog";
-import { PILLAR_NAMES } from "@/lib/taxonomy";
+import { PILLAR_NAMES, TOPICS } from "@/lib/taxonomy";
+import { coverLabels } from "@/lib/cover-art";
 
 const all = await getAllEntries();
 const latest = all.slice(0, 6);
@@ -146,6 +147,13 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
             pillar={entry.data.pillar}
             label={`${KIND_LABELS[entry.collection]}, ${PILLAR_NAMES[entry.data.pillar]}`}
             cover={entry.data.cover}
+            art={{
+              kind: "topics",
+              topics: coverLabels(
+                entry.data.topics.map((t) => TOPICS[t].label),
+                entry.data.tags,
+              ),
+            }}
           >
             <time datetime={entry.data.date.toISOString()}>{formatDate(entry.data.date)}</time>
             <span>{minutesToRead(entry)} min read</span>
@@ -171,6 +179,7 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
             description={c.data.description}
             pillar={c.data.pillar}
             label={`Lab, level ${c.data.level}`}
+            art={{ kind: "levels", level: c.data.level, modules: c.modules.length }}
           >
             <span data-lab-count={c.id} data-lab-total={c.modules.length}>
               {plural(c.modules.length, "module")}
@@ -185,6 +194,7 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
             description={s.data.description}
             pillar={s.data.pillar}
             label="Tutorial series"
+            art={{ kind: "steps", count: s.parts.length }}
           >
             <span>{plural(s.parts.length, "part")}</span>
             <span>About {s.parts.reduce((n, p) => n + p.data.minutes, 0)} min</span>

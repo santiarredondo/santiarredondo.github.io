@@ -32,5 +32,6 @@
 | 2026-12-14 | Navy base with a periwinkle accent and one colour per product | Products are told apart at a glance; green and amber stay reserved for added and changed |
 | 2026-12-14 | Cards for things to pick, rows for changelogs | Updates and news are a timeline, so they keep the diff-style rows |
 | 2026-12-14 | Covers only from a post's own `cover` image | A generated cover would only repeat the title |
+| 2026-12-14 | Cards without a `cover` get a generated diagram (`CoverArt.astro`) | It draws the item's own data (topics, parts, level), not its title. A real `cover` still wins |
 
 Still open: custom domain, analytics provider, newsletter provider, open contributions. Comments are built for articles and tutorials and switch on once giscus is set up.

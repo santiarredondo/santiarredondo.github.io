@@ -4,6 +4,8 @@
 import type { ImageMetadata } from "astro";
 import { Image } from "astro:assets";
 import ProductTile from "./ProductTile.astro";
+import CoverArt from "./CoverArt.astro";
+import type { CoverArt as Art } from "@/lib/cover-art";
 import type { PillarId } from "@/lib/taxonomy";
 
 interface Props {
@@ -12,8 +14,10 @@ interface Props {
   description: string;
   pillar: PillarId;
   label: string;
-  // A real image from the post's `cover` field. Cards without one show no image.
+  // A real image from the post's `cover` field. It always wins over generated art.
   cover?: ImageMetadata;
+  // Without a cover, a generated diagram drawn from the item's data.
+  art?: Art;
   headingLevel?: "h2" | "h3";
   class?: string;
 }
@@ -25,6 +29,7 @@ const {
   pillar,
   label,
   cover,
+  art,
   headingLevel = "h3",
   class: cls,
 } = Astro.props;
@@ -32,6 +37,7 @@ const Heading = headingLevel;
 ---
 
 <li class:list={["card", cls]} style={`--p: var(--p-${pillar})`}>
+  {!cover && art && <CoverArt pillar={pillar} art={art} seed={href} />}
   {cover && (
     <Image
       src={cover}

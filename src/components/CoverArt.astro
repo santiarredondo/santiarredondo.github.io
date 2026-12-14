@@ -1,0 +1,224 @@
+---
+// A generated cover for a card without its own image: a small diagram in the product's colour,
+// drawn from the item's data (see src/lib/cover-art.ts). Decorative: everything it shows is also
+// written on the card or the page it links to.
+import { PRODUCT_GLYPHS } from "@/lib/product-glyphs";
+import { seeded, type CoverArt } from "@/lib/cover-art";
+import type { PillarId } from "@/lib/taxonomy";
+
+interface Props {
+  pillar: PillarId;
+  art: CoverArt;
+  seed: string;
+}
+const { pillar, art, seed } = Astro.props;
+const rand = seeded(seed);
+const W = 320;
+const H = 160;
+const id = `cv-${seed.replace(/[^a-z0-9]/gi, "")}`;
+
+// Faint constellation behind every cover, different per item.
+const stars = Array.from({ length: 14 }, () => ({
+  x: Math.round(rand() * W),
+  y: Math.round(rand() * H),
+  r: rand() < 0.3 ? 1.6 : 1,
+}));
+
+// topics: the product hub on the left, a curved link to each topic on the right.
+const topics = art.kind === "topics" ? art.topics.slice(0, 3) : [];
+const hub = { x: 62, y: H / 2 };
+const nodes = topics.map((label, i) => {
+  const slots = topics.length === 1 ? [H / 2] : topics.length === 2 ? [52, 108] : [36, 80, 124];
+  return { label, x: 150 + Math.round(rand() * 26), y: slots[i]! + Math.round((rand() - 0.5) * 8) };
+});
+
+// steps: one numbered stop per part, along a gently curving path.
+const count = art.kind === "steps" ? Math.min(art.count, 7) : 0;
+const stops = Array.from({ length: count }, (_, i) => ({
+  x: Math.round(36 + (i * (W - 72)) / Math.max(1, count - 1)),
+  y: Math.round(H / 2 + Math.sin(i * 1.3 + rand() * 0.6) * 26),
+}));
+const stepPath = stops
+  .map((p, i) =>
+    i === 0 ? `M${p.x} ${p.y}` : `S${(stops[i - 1]!.x + p.x) / 2} ${p.y} ${p.x} ${p.y}`,
+  )
+  .join(" ");
+
+// levels: a staircase of 100, 200 and 300 with this course's step filled.
+const LEVELS = [100, 200, 300];
+const level = art.kind === "levels" ? art.level : 0;
+const modules = art.kind === "levels" ? Math.min(art.modules, 8) : 0;
+---
+
+<svg
+  viewBox={`0 0 ${W} ${H}`}
+  aria-hidden="true"
+  class="cover-art border-rule block aspect-[2/1] w-full border-b"
+  style={`--p: var(--p-${pillar})`}
+  data-cover-kind={art.kind}
+>
+  <defs>
+    <pattern id={`${id}-grid`} width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.9" class="grid-dot"></circle>
+    </pattern>
+    <radialGradient id={`${id}-glow`} cx="0.2" cy="0.5" r="0.8">
+      <stop offset="0" class="glow-in"></stop>
+      <stop offset="1" class="glow-out"></stop>
+    </radialGradient>
+  </defs>
+  <rect width={W} height={H} class="bg"></rect>
+  <rect width={W} height={H} fill={`url(#${id}-glow)`}></rect>
+  <rect width={W} height={H} fill={`url(#${id}-grid)`}></rect>
+  {stars.map((s) => (
+    <circle cx={s.x} cy={s.y} r={s.r} class="star" />
+  ))}
+
+  {art.kind === "topics" && (
+    <g>
+      {nodes.map((n) => (
+        <path
+          d={`M${hub.x + 22} ${hub.y} C${hub.x + 60} ${hub.y}, ${n.x - 50} ${n.y}, ${n.x} ${n.y}`}
+          class="link"
+        />
+      ))}
+      <rect x={hub.x - 22} y={hub.y - 22} width="44" height="44" rx="10" class="hub" />
+      <g transform={`translate(${hub.x - 12} ${hub.y - 12})`}>
+        <path d={PRODUCT_GLYPHS[pillar]} class="glyph" />
+      </g>
+      {nodes.map((n) => (
+        <g>
+          <circle cx={n.x} cy={n.y} r="4" class="node" />
+          <text x={n.x + 10} y={n.y + 4} class="label">
+            {n.label}
+          </text>
+        </g>
+      ))}
+    </g>
+  )}
+
+  {art.kind === "steps" && (
+    <g>
+      <path d={stepPath} class="link" />
+      {stops.map((p, i) => (
+        <g>
+          <circle cx={p.x} cy={p.y} r="12" class:list={["stop", i === 0 && "stop-first"]} />
+          <text x={p.x} y={p.y + 4} text-anchor="middle" class="stop-num">
+            {i + 1}
+          </text>
+        </g>
+      ))}
+    </g>
+  )}
+
+  {art.kind === "levels" && (
+    <g>
+      {LEVELS.map((l, i) => {
+        const x = 40 + i * 84;
+        const h = 56 + i * 24;
+        const on = l === level;
+        return (
+          <g>
+            <rect
+              x={x}
+              y={H - 20 - h}
+              width="72"
+              height={h}
+              rx="6"
+              class:list={["step", on && "step-on"]}
+            />
+            <text x={x + 10} y={H - 20 - h + 20} class:list={["label", on && "label-on"]}>
+              {l}
+            </text>
+            {on &&
+              Array.from({ length: modules }, (_, m) => (
+                <circle
+                  cx={x + 14 + (m % 4) * 14}
+                  cy={H - 32 - Math.floor(m / 4) * 14}
+                  r="4"
+                  class="node"
+                />
+              ))}
+          </g>
+        );
+      })}
+    </g>
+  )}
+</svg>
+
+<style>
+  .cover-art {
+    height: auto;
+  }
+  .bg {
+    fill: var(--sunken);
+  }
+  .glow-in {
+    stop-color: var(--p);
+    stop-opacity: 0.2;
+  }
+  .glow-out {
+    stop-color: var(--p);
+    stop-opacity: 0;
+  }
+  .grid-dot {
+    fill: var(--rule);
+  }
+  .star {
+    fill: var(--p);
+    opacity: 0.35;
+  }
+  .link {
+    fill: none;
+    stroke: var(--p);
+    stroke-width: 1.6;
+    opacity: 0.7;
+  }
+  .hub {
+    fill: color-mix(in srgb, var(--p) 18%, var(--raised));
+    stroke: var(--p);
+    stroke-width: 1.5;
+  }
+  .glyph {
+    fill: none;
+    stroke: var(--p);
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .node {
+    fill: var(--p);
+  }
+  .label {
+    fill: var(--ink);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .label-on {
+    font-weight: 700;
+  }
+  .stop {
+    fill: var(--raised);
+    stroke: var(--p);
+    stroke-width: 1.5;
+  }
+  .stop-first {
+    fill: var(--p);
+  }
+  .stop-num {
+    fill: var(--ink);
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .stop-first + .stop-num {
+    fill: var(--on-accent);
+  }
+  .step {
+    fill: var(--raised);
+    stroke: var(--rule);
+    stroke-width: 1.2;
+  }
+  .step-on {
+    fill: color-mix(in srgb, var(--p) 18%, var(--raised));
+    stroke: var(--p);
+  }
+</style>
