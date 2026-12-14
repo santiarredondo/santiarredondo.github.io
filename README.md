@@ -71,6 +71,30 @@ unlisted files, secrets and tenant details, and scripts that download and run co
 CI. Every download on the site opens a "test it in a test tenant first" dialog. Set `tested` in
 `metadata.json` only after you've run the item yourself.
 
+## Monthly maintenance
+
+On the 1st of each month a workflow opens two things:
+
+- An issue, **Monthly maintenance**, listing published tutorials, labs and catalog items that
+  were never verified or were last verified more than 90 days ago, open Dependabot pull
+  requests, open broken-link reports, and (every quarter) a taxonomy, redirects and feeds review.
+- A pull request with a draft roundup of last month's posts. Write the intro and trim it.
+
+Run the pieces yourself:
+
+- `npm run stale` lists content to re-verify.
+- `npm run roundup -- 2026-11` drafts a roundup for a given month.
+- `npm run crosspost -- posts/<id>` writes a Dev.to, LinkedIn and Tech Community summary of a
+  published post to `crosspost/` (git-ignored). Each links back here; the Dev.to version sets
+  `canonical_url`, so search engines treat this site as the original.
+
+## Moving or retiring a post
+
+Add the old path and its new home to [`redirects.json`](redirects.json), for example
+`{ "/articles/old-name/": "/articles/new-name/" }`. The build writes a page at the old URL that
+sends readers on and tells search engines where the content lives now. To retire a post with no
+replacement, redirect it to the closest topic page.
+
 ## Checks on every pull request
 
 - **CI** (required to merge): Markdown lint, spelling, formatting, type and schema checks, build.
