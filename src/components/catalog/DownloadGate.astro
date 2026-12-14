@@ -29,13 +29,14 @@
       >
         Cancel
       </button>
-      <a
+      <button
+        type="button"
         data-gate-download
-        aria-disabled="true"
-        class="bg-link text-paper rounded-md px-4 py-2 font-medium no-underline aria-disabled:pointer-events-none aria-disabled:opacity-45"
+        disabled
+        class="bg-link text-paper rounded-md px-4 py-2 font-medium disabled:cursor-not-allowed disabled:opacity-45"
       >
         Download
-      </a>
+      </button>
     </div>
   </form>
 </dialog>
@@ -43,13 +44,12 @@
 <script>
   const dialog = document.querySelector<HTMLDialogElement>("#download-gate")!;
   const confirm = dialog.querySelector<HTMLInputElement>("[data-gate-confirm]")!;
-  const download = dialog.querySelector<HTMLAnchorElement>("[data-gate-download]")!;
+  const download = dialog.querySelector<HTMLButtonElement>("[data-gate-download]")!;
   const fileName = dialog.querySelector<HTMLElement>("[data-gate-file]")!;
 
+  let pending: HTMLAnchorElement | null = null;
   const sync = () => {
-    if (confirm.checked) download.removeAttribute("aria-disabled");
-    else download.setAttribute("aria-disabled", "true");
-    download.tabIndex = confirm.checked ? 0 : -1;
+    download.disabled = !confirm.checked;
   };
   confirm.addEventListener("change", sync);
 
@@ -59,11 +59,21 @@
       confirm.checked = false;
       sync();
       fileName.textContent = link.getAttribute("download") || link.textContent || "this file";
-      download.href = link.href;
-      download.setAttribute("download", link.getAttribute("download") ?? "");
+      pending = link;
       dialog.showModal();
       confirm.focus();
     });
   });
-  download.addEventListener("click", () => setTimeout(() => dialog.close(), 0));
+  // Start the download with a temporary link, so the gate's own button isn't a link without a
+  // destination (which search engines and Lighthouse treat as broken).
+  download.addEventListener("click", () => {
+    if (!pending || !confirm.checked) return;
+    const a = document.createElement("a");
+    a.href = pending.href;
+    a.download = pending.getAttribute("download") ?? "";
+    document.body.append(a);
+    a.click();
+    a.remove();
+    dialog.close();
+  });
 </script>
