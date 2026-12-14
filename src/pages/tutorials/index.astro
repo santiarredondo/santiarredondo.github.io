@@ -51,7 +51,12 @@ const cap = (s: string) => s[0]!.toUpperCase() + s.slice(1);
                 <span class="text-muted tabular-nums">{part.data.order}</span>
                 <a href={entryUrl(part)} class="text-ink font-medium no-underline hover:underline">
                   {part.data.title}
-                  {part.data.draft && <span class="text-warn ml-2 text-sm font-normal">Draft</span>}
+                  {part.data.draft && (
+                    <>
+                      {" "}
+                      <span class="text-warn ml-1 text-sm font-normal">Draft</span>
+                    </>
+                  )}
                 </a>
                 <span class="text-muted text-sm tabular-nums">{part.data.minutes} min</span>
               </li>

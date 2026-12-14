@@ -21,7 +21,14 @@ const Heading = headingLevel;
 const { data } = entry;
 ---
 
-<li class="border-rule grid gap-x-8 gap-y-1 border-b py-5 sm:grid-cols-[8rem_minmax(0,1fr)]">
+<li
+  class="border-rule grid gap-x-8 gap-y-1 border-b py-5 sm:grid-cols-[8rem_minmax(0,1fr)]"
+  data-filter-product={data.pillar}
+  data-filter-status={entry.collection === "updates" ? entry.data.status : undefined}
+  data-filter-action={
+    entry.collection === "updates" && entry.data.actionRequired ? "yes" : undefined
+  }
+>
   <time datetime={data.date.toISOString()} class="text-muted pt-1 text-sm tabular-nums">
     {formatDate(data.date, "short")}
   </time>

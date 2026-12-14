@@ -8,6 +8,8 @@ import VerifiedBadge from "@/components/VerifiedBadge.astro";
 import TableOfContents from "@/components/TableOfContents.astro";
 import EntryFooter from "@/components/EntryFooter.astro";
 import Comments from "@/components/Comments.astro";
+import LearnNav from "@/components/LearnNav.astro";
+import LabProgressScript from "@/components/labs/LabProgressScript.astro";
 import { mdxComponents } from "@/components/mdx";
 import { PILLAR_NAMES } from "@/lib/taxonomy";
 import { entryUrl, formatDate, getAllEntries, getEntries, related } from "@/lib/content";
@@ -43,33 +45,14 @@ const difficulty = data.difficulty[0]!.toUpperCase() + data.difficulty.slice(1);
   published={data.date}
   jsonLd={entryJsonLd(entry, author?.data.name)}
 >
-  <div class="grid gap-x-14 pt-10 pb-4 lg:grid-cols-[15rem_minmax(0,1fr)]">
+  <div class="grid gap-x-14 pt-10 pb-4 lg:grid-cols-[17rem_minmax(0,1fr)]">
     <aside class="lg:border-rule mb-10 lg:mb-0 lg:border-r lg:pr-8">
-      <nav aria-labelledby="series-heading" class="lg:sticky lg:top-24">
-        <p class="text-muted text-sm">Series</p>
-        <h2 id="series-heading" class="text-ink mt-0.5 font-semibold leading-snug">
-          <a href={`/tutorials/#${data.series.id}`} class="text-ink no-underline hover:underline">
-            {series?.data.title}
-          </a>
-        </h2>
-        <ol class="mt-4 space-y-1 text-[0.95rem]">
-          {parts.map((part) => (
-            <li>
-              <a
-                href={entryUrl(part)}
-                aria-current={part.id === entry.id ? "page" : undefined}
-                class="text-muted hover:text-ink aria-[current=page]:bg-raised aria-[current=page]:text-ink grid grid-cols-[1.5rem_1fr] rounded-sm px-2 py-1.5 no-underline aria-[current=page]:font-medium"
-              >
-                <span class="tabular-nums">{part.data.order}</span>
-                <span>{part.data.title}</span>
-              </a>
-            </li>
-          ))}
-        </ol>
-        <div class="mt-8 hidden lg:block">
+      <div class="lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto lg:pb-8">
+        <LearnNav current={`tutorials/${entry.id}`} />
+        <div class="border-rule mt-8 hidden border-t pt-6 lg:block">
           <TableOfContents headings={headings} />
         </div>
-      </nav>
+      </div>
     </aside>
 
     <article data-pagefind-body>
@@ -90,7 +73,8 @@ const difficulty = data.difficulty[0]!.toUpperCase() + data.difficulty.slice(1);
           {data.draft && <Badge tone="warn">Draft, not published</Badge>}
         </div>
         <p class="text-muted mt-5 text-sm">
-          Part {data.order} of {parts.length}
+          Part {data.order} of {parts.length} in{" "}
+          <a href={`/tutorials/#${data.series.id}`}>{series?.data.title}</a>
         </p>
         <h1 class="text-ink mt-1 text-[clamp(2rem,4.4vw,3rem)] leading-[1.08] font-semibold tracking-[-0.025em] text-balance">
           {data.title}
@@ -175,4 +159,5 @@ const difficulty = data.difficulty[0]!.toUpperCase() + data.difficulty.slice(1);
       <Comments />
     </article>
   </div>
+  <LabProgressScript />
 </BaseLayout>

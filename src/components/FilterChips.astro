@@ -1,0 +1,129 @@
+---
+// A row of filter chips above a list of ListingRow items. One choice per group; "All" clears
+// it. Choices are kept in the URL (?product=intune&status=preview), so filtered views can be
+// shared. Rows are matched on their data-filter-<group> attribute. Sections (for example a
+// month) with no matching rows are hidden. Without JavaScript the chips are hidden and the
+// full list shows.
+interface Option {
+  id: string;
+  label: string;
+}
+interface Group {
+  id: string; // matches data-filter-<id> on each row
+  label: string;
+  options: Option[];
+}
+interface Props {
+  groups: Group[];
+  target: string; // selector for the element holding the rows
+}
+
+const { groups, target } = Astro.props;
+---
+
+<div class="filter-chips mb-8 space-y-3" data-filter-chips data-target={target} hidden>
+  {groups.map((g) => (
+    <div
+      role="group"
+      aria-label={`Filter by ${g.label.toLowerCase()}`}
+      class="flex flex-wrap items-center gap-2"
+    >
+      <span class="text-muted w-20 shrink-0 text-sm">{g.label}</span>
+      <button type="button" class="chip" data-group={g.id} data-value="" aria-pressed="true">
+        All
+      </button>
+      {g.options.map((o) => (
+        <button type="button" class="chip" data-group={g.id} data-value={o.id} aria-pressed="false">
+          {o.label}
+        </button>
+      ))}
+    </div>
+  ))}
+  <p class="text-muted text-sm" aria-live="polite" data-filter-count></p>
+  <p class="text-muted border-rule rounded-xl border border-dashed p-6" data-filter-empty hidden>
+    Nothing matches these filters.{" "}
+    <button type="button" class="text-link underline" data-filter-clear>
+      Clear filters
+    </button>
+  </p>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-filter-chips]").forEach((bar) => {
+    const found = document.querySelector<HTMLElement>(bar.dataset.target!);
+    if (!found) return;
+    const list: HTMLElement = found;
+    bar.hidden = false;
+    const chips = [...bar.querySelectorAll<HTMLButtonElement>("button.chip")];
+    const groups = [...new Set(chips.map((c) => c.dataset.group!))];
+    const rows = [...list.querySelectorAll<HTMLElement>("li[data-filter-product]")];
+    const sections = [...list.querySelectorAll<HTMLElement>("[data-filter-section]")];
+    const count = bar.querySelector<HTMLElement>("[data-filter-count]")!;
+    const empty = bar.querySelector<HTMLElement>("[data-filter-empty]")!;
+
+    const params = new URLSearchParams(location.search);
+    const state: Record<string, string> = {};
+    for (const g of groups) {
+      const v = params.get(g) ?? "";
+      state[g] = chips.some((c) => c.dataset.group === g && c.dataset.value === v) ? v : "";
+    }
+
+    function apply() {
+      let shown = 0;
+      for (const row of rows) {
+        const match = groups.every(
+          (g) => !state[g] || row.getAttribute(`data-filter-${g}`) === state[g],
+        );
+        row.hidden = !match;
+        if (match) shown++;
+      }
+      for (const s of sections)
+        s.hidden = !s.querySelector("li[data-filter-product]:not([hidden])");
+      for (const c of chips)
+        c.setAttribute("aria-pressed", String(state[c.dataset.group!] === c.dataset.value));
+      const active = groups.some((g) => state[g]);
+      count.textContent = active ? `Showing ${shown} of ${rows.length}` : "";
+      empty.hidden = shown > 0;
+      // Other scripts (like "Show more") read this, whether they start before or after us.
+      list.toggleAttribute("data-filter-active", active);
+      list.dispatchEvent(new CustomEvent("filter-change", { detail: { active } }));
+
+      const next = new URLSearchParams(location.search);
+      for (const g of groups) state[g] ? next.set(g, state[g]) : next.delete(g);
+      const qs = next.toString();
+      history.replaceState(null, "", qs ? `?${qs}` : location.pathname);
+    }
+
+    for (const c of chips)
+      c.addEventListener("click", () => {
+        state[c.dataset.group!] = c.dataset.value!;
+        apply();
+      });
+    bar.querySelector("[data-filter-clear]")!.addEventListener("click", () => {
+      for (const g of groups) state[g] = "";
+      apply();
+    });
+    apply();
+  });
+</script>
+
+<style>
+  .chip {
+    border-radius: 999px;
+    padding: 0.3rem 0.8rem;
+    font-size: 0.875rem;
+    line-height: 1.25;
+    color: var(--muted);
+    box-shadow: inset 0 0 0 1px var(--rule);
+  }
+  .chip:hover {
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--muted);
+  }
+  .chip[aria-pressed="true"] {
+    color: var(--on-accent);
+    background: var(--accent);
+    box-shadow: none;
+    font-weight: 600;
+  }
+</style>
