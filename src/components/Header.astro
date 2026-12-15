@@ -1,6 +1,7 @@
 ---
 import { NAV, SITE } from "@/config";
 import ThemeToggle from "./ThemeToggle.astro";
+import logo from "@/assets/brand/logo.svg";
 
 const path = Astro.url.pathname;
 const isCurrent = (href: string) => path === href || path.startsWith(href);
@@ -10,14 +11,9 @@ const isCurrent = (href: string) => path === href || path.startsWith(href);
   <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-3 sm:px-8 md:flex-nowrap md:py-4">
     <a
       href="/"
-      class="text-ink flex items-center gap-2.5 text-lg font-semibold tracking-tight no-underline"
+      class="text-ink flex items-center gap-2.5 text-lg font-semibold tracking-tight whitespace-nowrap no-underline"
     >
-      <span
-        aria-hidden="true"
-        class="border-accent/60 text-accent bg-accent/10 grid size-8 place-items-center rounded-md border font-mono text-base leading-none font-semibold"
-      >
-        ±
-      </span>
+      <img src={logo.src} alt="" width="27" height="32" class="h-8 w-auto shrink-0" />
       {SITE.title}
     </a>
     <div class="flex items-center md:order-last">

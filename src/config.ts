@@ -1,6 +1,6 @@
 // Site-wide settings. Change the name and tagline here; everything else reads from this file.
 export const SITE = {
-  title: "Santi Arredondo",
+  title: "Santiago's Studio",
   tagline: "Microsoft tools, tested in a real tenant.",
   description:
     "Tutorials, product updates and news on Copilot Studio, Microsoft 365 Copilot, Azure and Intune, written after trying them hands-on.",
