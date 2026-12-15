@@ -10,8 +10,8 @@ import { PILLARS, SITE } from "@/config";
 const author = (await getEntry("authors", "santi"))!;
 const { name, bio, github, linkedin } = author.data;
 
-// Add a square photo at src/assets/about/portrait.jpg (or .png, .webp) and it shows here.
-// Until then, initials stand in.
+// The square photo at src/assets/about/portrait.jpg (or .png, .webp) shows here.
+// Without one, initials stand in.
 const photos = import.meta.glob<{ default: ImageMetadata }>(
   "/src/assets/about/portrait.{jpg,jpeg,png,webp}",
   { eager: true },
@@ -48,8 +48,9 @@ const topics = PILLARS.filter((p) => p.id !== "news");
         <Image
           src={photo}
           alt={`Photo of ${name}`}
-          width={160}
-          height={160}
+          width={320}
+          height={320}
+          loading="eager"
           class="border-rule size-32 shrink-0 rounded-full border object-cover sm:size-40"
         />
       ) : (
