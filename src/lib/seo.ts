@@ -28,7 +28,7 @@ export function entryJsonLd(entry: AnyEntry, authorName?: string) {
     image: abs(ogImageFor(entry)),
     keywords: data.tags.join(", ") || undefined,
     author: authorName ? { "@type": "Person", name: authorName } : undefined,
-    publisher: { "@type": "Person", name: SITE.title, url: abs("/") },
+    publisher: { "@type": "Organization", name: SITE.title, url: abs("/") },
   };
   if (entry.collection === "tutorials") {
     article.proficiencyLevel = entry.data.difficulty === "advanced" ? "Expert" : "Beginner";
