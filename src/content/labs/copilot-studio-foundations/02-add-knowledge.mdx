@@ -15,6 +15,24 @@ draft: true
 
 {/* DRAFT: write this module from your own run-through in a test tenant, then set draft: false. */}
 
+## How it fits together
+
+<Architecture
+  caption="The agent answers from two knowledge sources and cites the one it used."
+  nodes={[
+    { id: "you", glyph: "person", label: "You", note: "In the test pane", col: 0, row: 0 },
+    { id: "agent", glyph: "agent", label: "Your agent", note: "From module 1", col: 1, row: 0 },
+    { id: "web", glyph: "web", label: "Public website", note: "Knowledge source", col: 2, row: 0 },
+    { id: "file", glyph: "file", label: "Uploaded file", note: "Knowledge source", col: 1, row: 1 },
+  ]}
+  links={[
+    { from: "you", to: "agent", label: "Question and cited answer", both: true },
+    { from: "agent", to: "web", label: "Searches" },
+    { from: "agent", to: "file", label: "Searches" },
+  ]}
+  groups={[{ label: "Power Platform", icon: "power-platform", nodes: ["agent", "file"] }]}
+/>
+
 ## Add knowledge
 
 TODO: steps.
