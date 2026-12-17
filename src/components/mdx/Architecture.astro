@@ -1,0 +1,354 @@
+---
+// An architecture diagram for labs and tutorials. Usage in MDX (no import needed):
+//
+// <Architecture
+//   caption="How the agent answers from its knowledge"
+//   nodes={[
+//     { id: "you", glyph: "person", label: "You", note: "In the test pane", col: 0, row: 0 },
+//     { id: "vault", icon: "key-vaults", col: 1, row: 0 },
+//   ]}
+//   links={[{ from: "you", to: "vault", label: "Reads a secret" }]}
+//   groups={[{ label: "Azure subscription", nodes: ["vault"] }]}
+// />
+//
+// Nodes sit on a grid: col and row start at 0. A node shows either an Azure icon (`icon`, an id
+// copied in with `node scripts/azure-icons.mjs add <id>`) or a plain line drawing (`glyph`) for
+// things that are not Azure services. Microsoft's rules for the Azure icons: the icon is never
+// changed, it only stands for its own service, and the service's full name shows next to it. So
+// an icon node's label defaults to the service name; override it only with a fuller name.
+import names from "@/assets/azure-icons/names.json";
+
+type Glyph = "person" | "agent" | "web" | "file" | "database" | "device" | "service";
+
+interface Node {
+  id: string;
+  col: number;
+  row: number;
+  icon?: string;
+  glyph?: Glyph;
+  label?: string;
+  note?: string;
+}
+interface Link {
+  from: string;
+  to: string;
+  label?: string;
+  /** Draw arrowheads at both ends. */
+  both?: boolean;
+}
+interface Group {
+  label: string;
+  nodes: string[];
+  icon?: string;
+}
+interface Props {
+  caption: string;
+  nodes: Node[];
+  links?: Link[];
+  groups?: Group[];
+}
+
+const { caption, nodes, links = [], groups = [] } = Astro.props;
+
+const iconUrls = import.meta.glob<string>("/src/assets/azure-icons/*.svg", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
+const iconNames = names as Record<string, string>;
+function iconUrl(id: string) {
+  const url = iconUrls[`/src/assets/azure-icons/${id}.svg`];
+  if (!url) {
+    throw new Error(
+      `Architecture diagram "${caption}": no Azure icon "${id}". ` +
+        `Copy it in with: node scripts/azure-icons.mjs add ${id}`,
+    );
+  }
+  return url;
+}
+
+// Grid geometry, in SVG units.
+const CELL_W = 190;
+const CELL_H = 186;
+const PAD = 16;
+const TILE = 56;
+const TILE_TOP = 28;
+const LINE = 18;
+
+// Breaks text into lines of about `max` characters at spaces.
+function wrap(text: string, max: number) {
+  const lines: string[] = [];
+  for (const word of text.split(/\s+/)) {
+    const last = lines[lines.length - 1];
+    if (last && (last + " " + word).length <= max) lines[lines.length - 1] = `${last} ${word}`;
+    else lines.push(word);
+  }
+  return lines;
+}
+
+const placed = nodes.map((n) => {
+  if (!n.icon && !n.label)
+    throw new Error(`Architecture diagram "${caption}": node "${n.id}" needs a label.`);
+  const label = n.label ?? iconNames[n.icon!] ?? n.icon!;
+  const cx = PAD + n.col * CELL_W + CELL_W / 2;
+  const ty = PAD + n.row * CELL_H + TILE_TOP;
+  const labelLines = wrap(label, 22);
+  const noteLines = n.note ? wrap(n.note, 26) : [];
+  const textTop = ty + TILE + 20;
+  const bottom = textTop + (labelLines.length + noteLines.length - 1) * LINE + 6;
+  return {
+    ...n,
+    label,
+    cx,
+    ty,
+    labelLines,
+    noteLines,
+    textTop,
+    bottom,
+    url: n.icon && iconUrl(n.icon),
+  };
+});
+const byId = new Map(placed.map((n) => [n.id, n]));
+const get = (id: string) => {
+  const n = byId.get(id);
+  if (!n) throw new Error(`Architecture diagram "${caption}": no node with id "${id}".`);
+  return n;
+};
+
+const cols = Math.max(...nodes.map((n) => n.col)) + 1;
+const rows = Math.max(...nodes.map((n) => n.row)) + 1;
+const width = PAD * 2 + cols * CELL_W;
+const height = PAD * 2 + rows * CELL_H;
+
+const GAP = 8;
+const occupied = new Set(nodes.map((n) => `${n.col},${n.row}`));
+const drawn = links.map((l) => {
+  const a = get(l.from);
+  const b = get(l.to);
+  const ay = a.ty + TILE / 2;
+  let d: string;
+  let lx: number;
+  let ly: number;
+  let anchor: "middle" | "start" = "middle";
+  if (a.row === b.row) {
+    const dir = Math.sign(b.cx - a.cx);
+    const x1 = a.cx + dir * (TILE / 2 + GAP);
+    const x2 = b.cx - dir * (TILE / 2 + GAP);
+    d = `M${x1} ${ay} H${x2}`;
+    lx = (x1 + x2) / 2;
+    ly = ay - 14;
+  } else {
+    const down = b.row > a.row;
+    const y2 = down ? b.ty - GAP : b.bottom + GAP;
+    if (a.col === b.col) {
+      const y1 = down ? a.bottom + GAP : a.ty - GAP;
+      d = `M${a.cx} ${y1} V${y2}`;
+      lx = a.cx + 10;
+      ly = (y1 + y2) / 2;
+      anchor = "start";
+    } else {
+      // An elbow. Down or up first, into the side of the other node, unless a node sits on
+      // that corner; then across first, into its top or bottom.
+      const dir = Math.sign(b.cx - a.cx);
+      if (!occupied.has(`${a.col},${b.row}`) || occupied.has(`${b.col},${a.row}`)) {
+        const y1 = down ? a.bottom + GAP : a.ty - GAP;
+        const by = b.ty + TILE / 2;
+        d = `M${a.cx} ${y1} V${by} H${b.cx - dir * (TILE / 2 + GAP)}`;
+        lx = a.cx + 10;
+        ly = (y1 + by) / 2;
+        anchor = "start";
+      } else {
+        const x1 = a.cx + dir * (TILE / 2 + GAP);
+        d = `M${x1} ${ay} H${b.cx} V${y2}`;
+        lx = (x1 + b.cx) / 2;
+        ly = ay - 14;
+      }
+    }
+  }
+  const labelLines = l.label ? wrap(l.label, 18) : [];
+  return { ...l, d, lx, ly, anchor, labelLines, a, b };
+});
+
+const boxes = groups.map((g) => {
+  const members = g.nodes.map(get);
+  const x = PAD + Math.min(...members.map((m) => m.col)) * CELL_W + 6;
+  const y = PAD + Math.min(...members.map((m) => m.row)) * CELL_H + 4;
+  const w = (Math.max(...members.map((m) => m.col)) + 1) * CELL_W + PAD - 6 - x;
+  const h = (Math.max(...members.map((m) => m.row)) + 1) * CELL_H + PAD - 4 - y;
+  return { ...g, x, y, w, h, url: g.icon && iconUrl(g.icon) };
+});
+
+// Each diagram on a page needs its own ids.
+const uid = `arch-${caption
+  .toLowerCase()
+  .replace(/[^a-z0-9]+/g, "-")
+  .slice(0, 40)}`;
+
+const GLYPHS: Record<Glyph, string> = {
+  person: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4.4 3.6-7 8-7s8 2.6 8 7",
+  agent:
+    "M12 3v3M6 6h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM9 11.5v1M15 11.5v1",
+  web: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18",
+  file: "M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6",
+  database:
+    "M5 6c0 1.7 3.1 3 7 3s7-1.3 7-3-3.1-3-7-3-7 1.3-7 3zM5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3",
+  device:
+    "M4.5 4h15A1.5 1.5 0 0 1 21 5.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 14.5v-9A1.5 1.5 0 0 1 4.5 4zM8 20h8M12 16v4",
+  service: "M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z",
+};
+
+const description = [
+  ...boxes.map((g) => `${g.label} contains ${g.nodes.map((id) => get(id).label).join(", ")}.`),
+  ...drawn.map(
+    (l) => `${l.a.label} ${l.both ? "and" : "to"} ${l.b.label}${l.label ? `: ${l.label}` : ""}.`,
+  ),
+];
+---
+
+<figure class="not-prose my-8">
+  <div
+    class="border-rule bg-raised overflow-x-auto rounded-md border"
+    tabindex="0"
+    role="group"
+    aria-label={`${caption}, scrollable`}
+  >
+    <svg
+      viewBox={`0 0 ${width} ${height}`}
+      class="text-muted block h-auto w-full"
+      style={`min-width: ${Math.round(width * 0.72)}px`}
+      role="img"
+      aria-labelledby={`${uid}-title`}
+      aria-describedby={`${uid}-desc`}
+      font-family="inherit"
+    >
+      <title id={`${uid}-title`}>{caption}</title>
+      <desc id={`${uid}-desc`}>{description.join(" ")}</desc>
+      <defs>
+        <marker
+          id={`${uid}-arrow`}
+          viewBox="0 0 10 10"
+          refX="9"
+          refY="5"
+          markerWidth="7"
+          markerHeight="7"
+          orient="auto-start-reverse"
+        >
+          <path d="M0 0L10 5L0 10z" fill="currentColor"></path>
+        </marker>
+      </defs>
+
+      {boxes.map((g) => (
+        <g>
+          <rect
+            x={g.x}
+            y={g.y}
+            width={g.w}
+            height={g.h}
+            rx="10"
+            fill="none"
+            class="stroke-rule"
+            stroke-width="1.5"
+            stroke-dasharray="6 5"
+          />
+          {g.url && <image href={g.url} x={g.x + 12} y={g.y + g.h - 30} width="20" height="20" />}
+          <text
+            x={g.x + (g.url ? 40 : 12)}
+            y={g.y + g.h - 15}
+            class="fill-muted"
+            font-size="14"
+            font-weight="600"
+          >
+            {g.label}
+          </text>
+        </g>
+      ))}
+
+      {drawn.map((l) => (
+        <g>
+          <path
+            d={l.d}
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            marker-end={`url(#${uid}-arrow)`}
+            marker-start={l.both ? `url(#${uid}-arrow)` : undefined}
+          />
+          {l.labelLines.map((line, i) => (
+            <text
+              x={l.lx}
+              y={l.ly - (l.labelLines.length - 1 - i) * 16}
+              text-anchor={l.anchor}
+              class="fill-muted stroke-raised"
+              font-size="13"
+              stroke-width="4"
+              paint-order="stroke"
+            >
+              {line}
+            </text>
+          ))}
+        </g>
+      ))}
+
+      {placed.map((n) => (
+        <g>
+          <rect
+            x={n.cx - TILE / 2}
+            y={n.ty}
+            width={TILE}
+            height={TILE}
+            rx="12"
+            class="fill-paper stroke-rule"
+            stroke-width="1"
+          />
+          {n.url ? (
+            <image href={n.url} x={n.cx - 18} y={n.ty + 10} width="36" height="36" />
+          ) : (
+            <path
+              d={GLYPHS[n.glyph ?? "service"]}
+              transform={`translate(${n.cx - 15} ${n.ty + 13}) scale(1.25)`}
+              fill="none"
+              class="stroke-ink"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          )}
+          {n.labelLines.map((line, i) => (
+            <text
+              x={n.cx}
+              y={n.textTop + i * LINE}
+              text-anchor="middle"
+              class="fill-ink"
+              font-size="15"
+              font-weight="600"
+            >
+              {line}
+            </text>
+          ))}
+          {n.noteLines.map((line, i) => (
+            <text
+              x={n.cx}
+              y={n.textTop + (n.labelLines.length + i) * LINE}
+              text-anchor="middle"
+              class="fill-muted"
+              font-size="13"
+            >
+              {line}
+            </text>
+          ))}
+        </g>
+      ))}
+    </svg>
+  </div>
+  <figcaption class="text-muted mt-2 text-sm">
+    {caption}
+    <details class="mt-1">
+      <summary class="text-link cursor-pointer">Read the diagram as text</summary>
+      <ul class="mt-2 list-disc space-y-1 pl-5">
+        {description.map((line) => (
+          <li>{line}</li>
+        ))}
+      </ul>
+    </details>
+  </figcaption>
+</figure>

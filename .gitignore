@@ -13,3 +13,6 @@ dist/
 * 2
 screenshots/
 crosspost/
+
+# Microsoft's Azure icon download. Copy the icons a diagram needs with scripts/azure-icons.mjs.
+Azure_Public_Service_Icons/

@@ -9,6 +9,9 @@
 - Cards (`Card.astro`) are for things readers browse and pick. Updates and news stay as rows.
   A post's own `cover` image is its card image; without one, `CoverArt.astro` draws a diagram
   from its data. Never put the title in a cover.
+- Architecture diagrams in MDX use `<Architecture>` (`src/components/mdx/Architecture.astro`).
+  Copy Azure icons in with `node scripts/azure-icons.mjs add <id>`; never commit the icon download.
+  Never edit an icon, and keep the full service name as its label (Microsoft's terms).
 - Site name, navigation and topic pillars are in `src/config.ts`.
 - Lab rank names are `RANKS` in `src/config.ts`. The About page photo is
   `src/assets/about/portrait.jpg` (or .png, .webp); without it, initials show.
